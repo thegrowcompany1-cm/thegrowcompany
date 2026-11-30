@@ -32,7 +32,7 @@ type Card = {
 // 가격 대신 무료 상담 안내를 노출할 상담형 상품.
 // 이 세 상품은 정가가 정해진 판매 상품이 아니라 무료 상담으로 시작하는 서비스라
 // "0원" 대신 상담 유도 문구를 보여준다. (Supabase products 데이터는 변경하지 않는다)
-const FREE_CONSULT_SLUGS = ["startup", "startup-location", "startup-takeover", "startup-interior", "outsourcing", "community"] as const;
+const FREE_CONSULT_SLUGS = ["startup", "startup-location", "startup-takeover", "outsourcing", "community"] as const;
 
 const FREE_CONSULT_LABEL = "무료 상담 받아보기 →";
 
@@ -62,7 +62,7 @@ const groups: Group[] = [
         slug: "startup-location",
         title: "입지·상권·부동산 임장",
         desc: "자리 하나만큼은 제대로 고르고 싶은 대표님",
-        img: "/startup/card-location.jpg",
+        img: "/startup/card-location-map.png",
         photo: true,
         href: "/consulting/startup/location",
       },
@@ -73,15 +73,6 @@ const groups: Group[] = [
         img: "/startup/card-takeover.jpg",
         photo: true,
         href: "/consulting/startup/takeover",
-      },
-      {
-        slug: "startup-interior",
-        title: "그로우 인테리어",
-        desc: "헬스장·필라테스만 시공해 온 피트니스 전문 인테리어",
-        img: "/startup/card-interior.jpg",
-        photo: true,
-        href: "https://www.growinterior.co.kr/",
-        external: true, // 외부 사이트 — 새 탭
       },
     ],
   },
@@ -128,10 +119,10 @@ const groups: Group[] = [
     category: "그로우 에듀",
     desc: "피트니스 업계에 도움이 필요한 세미나를 진행합니다.",
     cards: [
-      { title: "운영/세일즈 서울세미나", img: "/edu/sales-ops/poster.jpg", href: "/edu/sales-ops#notify", photo: true, objectPosition: "50% 28%", status: { text: "준비중" } }, // 운영/세일즈 서울세미나 카드 이미지
-      { title: "창업 세미나", img: "/edu/edustartup.jpg", href: "/edu/startup-class#notify", photo: true, status: { text: "준비중" }, objectPosition: "center top" }, // 창업 세미나 카드 이미지
-      { title: "정규 FC 세미나", img: "/edu/edufc-poster.jpg", href: "/edu/fc-class#notify", photo: true, status: { text: "준비중" } }, // 정규 FC 세미나 카드 이미지
-      { title: "그룹운동 비즈니스 클래스", img: "/edu/edugx.jpg", href: "/edu/gx-class#notify", photo: true, status: { text: "준비중" } }, // 그룹운동 비즈니스 클래스 카드 이미지
+      { title: "운영/세일즈 서울세미나", img: "/edu/sales-ops/poster.jpg", href: "/edu/sales-ops#notify", photo: true, objectPosition: "50% 28%", status: { text: "1월 예정" } }, // 운영/세일즈 서울세미나 카드 이미지
+      { title: "창업 세미나", img: "/edu/edustartup.jpg", href: "/edu/startup-class#notify", photo: true, status: { text: "사전 알림 받기" }, objectPosition: "center top" }, // 창업 세미나 카드 이미지
+      { title: "정규 FC 세미나", img: "/edu/edufc-poster.jpg", href: "/edu/fc-class#notify", photo: true, status: { text: "1월 예정" } }, // 정규 FC 세미나 카드 이미지
+      { title: "그룹운동 비즈니스 클래스", img: "/edu/edugx.jpg", href: "/edu/gx-class#notify", photo: true, status: { text: "사전 알림 받기" } }, // 그룹운동 비즈니스 클래스 카드 이미지
       { title: "진단 컨설턴트 양성과정", img: "/edu/edudcc.jpg", href: "/edu/diagnostic-consultant", photo: true, status: { text: "(모집중)", glow: true }, objectPosition: "center top" }, // 진단 컨설턴트 양성과정 카드 이미지
     ],
   },
