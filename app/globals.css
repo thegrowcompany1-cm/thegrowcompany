@@ -104,6 +104,16 @@ body {
   color: #39ff14;
   animation: edu-neon-pulse 1.4s ease-in-out infinite;
 }
+/* 노란색 형광 — 에듀 카드의 "1월 예정" · "사전 알림 받기" */
+@keyframes edu-neon-yellow-pulse {
+  0%, 100% { text-shadow: 0 0 4px #ffe600, 0 0 10px rgba(255, 230, 0, 0.6); opacity: 1; }
+  50% { text-shadow: 0 0 2px rgba(255, 230, 0, 0.4); opacity: 0.55; }
+}
+.edu-neon-yellow {
+  color: #ffe600;
+  animation: edu-neon-yellow-pulse 1.4s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
+  .edu-neon-yellow { animation: none; text-shadow: 0 0 6px rgba(255, 230, 0, 0.7); }
   .edu-neon { animation: none; text-shadow: 0 0 6px rgba(57, 255, 20, 0.7); }
 }
