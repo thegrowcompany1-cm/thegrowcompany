@@ -4,6 +4,7 @@
 // 자체 호스팅 영상 후기 — 가로 슬라이드 (CSS scroll-snap, 라이브러리 없음)
 //
 //  · 모바일: 카드 1장 + 다음 카드가 오른쪽에 15% 정도 보인다. PC(640px 이상): 2장씩.
+//  · desktopCols={4} 이면 lg(1024px 이상)에서 4장 한 줄. 영상이 4개 이하면 그 폭에서는 화살표·점을 숨기고, 5개 이상이면 그대로 슬라이드.
 //  · 아래 점(현재 카드) + PC 좌우 화살표. 카드가 한 화면에 다 들어가면(스크롤할 게 없으면) 점·화살표는 숨긴다.
 //  · 영상이 늘어도 슬라이드의 높이는 그대로다 (가로로만 늘어난다).
 //  · 포스터만 먼저 보여주고 영상은 preload="none", 클릭해서 재생. 한 번에 하나만 재생하고,
@@ -26,6 +27,7 @@ export default function VideoReviewPair({
   titleAccent,
   subtitle,
   items,
+  desktopCols = 2,
 }: {
   /** 제목 1줄 (흰색) */
   title: string;
@@ -33,7 +35,12 @@ export default function VideoReviewPair({
   titleAccent?: string;
   subtitle?: string;
   items: VideoReview[];
+  /** lg(1024px 이상)에서 한 화면에 보일 카드 수 — 기본 2 */
+  desktopCols?: 2 | 4;
 }) {
+  const four = desktopCols === 4;
+  /** 4열에서 전부 다 보이면 lg 에서는 넘길 것이 없다 */
+  const allVisibleLg = four && items.length <= 4;
   const [playing, setPlaying] = useState<number | null>(null);
   const [active, setActive] = useState(0);
   const [canScroll, setCanScroll] = useState(false);
@@ -171,7 +178,7 @@ export default function VideoReviewPair({
         </p>
       )}
 
-      <div className="relative mx-auto mt-8 max-w-[760px] sm:mt-10">
+      <div className={`relative mx-auto mt-8 max-w-[760px] sm:mt-10 ${four ? "lg:max-w-[1120px]" : ""}`}>
         <div
           ref={scrollerRef}
           role="group"
@@ -187,7 +194,7 @@ export default function VideoReviewPair({
                 ref={(el) => {
                   cardRefs.current[i] = el;
                 }}
-                className="min-w-0 shrink-0 basis-[85%] snap-start sm:basis-[calc((100%-20px)/2)]"
+                className={`min-w-0 shrink-0 basis-[85%] snap-start sm:basis-[calc((100%-20px)/2)] ${four ? "lg:basis-[calc((100%-3*20px)/4)]" : ""}`}
               >
                 <div className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#141414] [aspect-ratio:9/16]">
                   <video
@@ -211,7 +218,7 @@ export default function VideoReviewPair({
                       className="absolute inset-0 flex items-center justify-center border-0 bg-black/20 transition-colors hover:bg-black/35"
                     >
                       <span
-                        className="flex h-16 w-16 items-center justify-center rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                        className={`flex h-16 w-16 items-center justify-center rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.45)] ${four ? "lg:h-14 lg:w-14" : ""}`}
                         style={{ backgroundColor: "rgba(34,181,115,.92)" }}
                       >
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
@@ -232,7 +239,7 @@ export default function VideoReviewPair({
                     </button>
                   )}
                 </div>
-                <p className="mt-3 px-0.5 text-[14px] font-semibold leading-relaxed text-gray-300">{v.caption}</p>
+                <p className={`mt-3 px-0.5 text-[14px] font-semibold leading-relaxed text-gray-300 ${four ? "lg:whitespace-normal lg:break-keep" : ""}`}>{v.caption}</p>
               </div>
             );
           })}
@@ -245,7 +252,7 @@ export default function VideoReviewPair({
               aria-label="이전 영상"
               disabled={atStart}
               onClick={() => step(-1)}
-              className="absolute left-2 top-[38%] z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#161616] text-white transition-colors hover:border-[#22B573] disabled:opacity-30 disabled:hover:border-white/20 sm:flex"
+              className={`absolute left-2 top-[38%] z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#161616] text-white transition-colors hover:border-[#22B573] disabled:opacity-30 disabled:hover:border-white/20 sm:flex ${allVisibleLg ? "lg:hidden" : ""}`}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="m15 18-6-6 6-6" />
@@ -256,13 +263,13 @@ export default function VideoReviewPair({
               aria-label="다음 영상"
               disabled={atEnd}
               onClick={() => step(1)}
-              className="absolute right-2 top-[38%] z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#161616] text-white transition-colors hover:border-[#22B573] disabled:opacity-30 disabled:hover:border-white/20 sm:flex"
+              className={`absolute right-2 top-[38%] z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#161616] text-white transition-colors hover:border-[#22B573] disabled:opacity-30 disabled:hover:border-white/20 sm:flex ${allVisibleLg ? "lg:hidden" : ""}`}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="m9 18 6-6-6-6" />
               </svg>
             </button>
-            <div className="mt-4 flex items-center justify-center">
+            <div className={`mt-4 flex items-center justify-center ${allVisibleLg ? "lg:hidden" : ""}`}>
               {items.map((v, i) => (
                 <button
                   key={v.src}

@@ -134,6 +134,7 @@ export default function DiagnosisPage() {
       <section className="border-t border-white/10 bg-[#0d0d0d] px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <VideoReviewPair
+            desktopCols={4}
             title="진단 솔루션을 먼저 받아본"
             titleAccent="대표님들의 이야기"
             subtitle="영상을 누르면 대표님들의 실제 목소리를 들을 수 있습니다."
