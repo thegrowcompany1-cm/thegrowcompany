@@ -9,6 +9,8 @@ const ROUTES = [
   "/consulting/startup/location",
   "/consulting/outsourcing",
   "/consulting/community",
+  "/consulting/community2",
+  "/consulting/community3",
   "/consulting/diagnosis/kim-jaegang",
   "/consulting/diagnosis/kim-seungho",
   "/consulting/diagnosis/park-jungmin",

@@ -88,6 +88,11 @@ const navItems: NavItem[] = [
     href: "/consulting/community",
     desc: "아파트/기업/대학/공공기관 커뮤니티 시설 장기 위탁운영",
     external: false,
+    children: [
+      { label: "아파트 커뮤니티 위탁", href: "/consulting/community" },
+      { label: "기업·호텔·공공기관 위탁", href: "/consulting/community2" },
+      { label: "대학교 체육시설 위탁", href: "/consulting/community3" },
+    ],
   },
   {
     label: "진단솔루션",

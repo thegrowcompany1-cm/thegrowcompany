@@ -32,7 +32,7 @@ type Card = {
 // 가격 대신 무료 상담 안내를 노출할 상담형 상품.
 // 이 세 상품은 정가가 정해진 판매 상품이 아니라 무료 상담으로 시작하는 서비스라
 // "0원" 대신 상담 유도 문구를 보여준다. (Supabase products 데이터는 변경하지 않는다)
-const FREE_CONSULT_SLUGS = ["startup", "startup-location", "startup-takeover", "outsourcing", "community"] as const;
+const FREE_CONSULT_SLUGS = ["startup", "startup-location", "startup-takeover", "outsourcing", "community", "community-corp", "community-univ"] as const;
 
 const FREE_CONSULT_LABEL = "무료 상담 받아보기 →";
 
@@ -91,13 +91,27 @@ const groups: Group[] = [
       },
       {
         slug: "community",
-        title: "시설 위탁운영",
-        desc: "아파트, 기업, 공공기관, 대학교 등 커뮤니티 시설 장기 위탁 솔루션",
-        price: "0원",
-        img: "/wt/community.png", // 시설 위탁운영 카드 이미지
-        href: "/consulting/community", // 클릭 시 시설 위탁운영 상세페이지로 이동
+        title: "아파트 커뮤니티 위탁",
+        desc: "입주민 민원은 줄이고 이용률은 올리는 아파트 커뮤니티 시설 운영",
+        img: "/legacy/community/837b72cda206d.png", // 아파트 커뮤니티 위탁 카드 이미지
+        href: "/consulting/community",
         photo: true,
-        accent: true,
+      },
+      {
+        slug: "community-corp",
+        title: "기업·호텔·공공기관 위탁",
+        desc: "사내 피트니스, 호텔 피트니스, 공공체육시설 운영과 보고까지",
+        img: "/legacy/community/0ff52097117d9.png", // 기업·호텔·공공기관 위탁 카드 이미지
+        href: "/consulting/community2",
+        photo: true,
+      },
+      {
+        slug: "community-univ",
+        title: "대학교 체육시설 위탁",
+        desc: "학기와 방학에 맞춘 대학교 체육시설 리뉴얼과 운영",
+        img: "/wt/community.png", // 대학교 체육시설 위탁 카드 이미지 (전용 사진 들어오면 교체)
+        href: "/consulting/community3",
+        photo: true,
       },
     ],
   },
