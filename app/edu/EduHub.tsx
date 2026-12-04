@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { DCC_OPEN_KO } from "@/lib/dccSchedule";
 import { TYPE_CURSOR_CSS, useTypewriter, type TypeStep } from "@/lib/useTypewriter";
 import Link from "next/link";
+import Image from "next/image";
 
 const LINE1 = "그로우 에듀.";
 const LINE2 = "체육시설업 종사자를 위한 성장 교육입니다.";
@@ -36,7 +37,8 @@ const COURSES: {
   imgPos?: string;
 }[] = [
   {
-    // 1기 세미나는 종료(lib/salesOps.ts SO_ENDED) — 일정은 "1월 예정"으로 두고 카드는 해당 페이지의 오픈 알림(#notify)으로 연결한다. 포스터가 세로형(4:5)이라 16:9 카드에서는 제목·강사 영역이 보이게 위치를 조정한다.
+    // 1기 세미나는 종료(lib/salesOps.ts SO_ENDED) — 일정은 "1월 예정"으로 두고 카드는 해당 페이지의 오픈 알림(#notify)으로 연결한다.
+    // 카드 이미지는 메인 화면(components/ServiceCategoryGrid.tsx)의 그로우 에듀 카드와 같은 포스터·같은 자르기 위치를 쓴다. 교체할 때는 두 곳을 함께 바꾼다.
     href: "/edu/sales-ops#notify",
     img: "/edu/sales-ops/poster.jpg",
     alt: "피트니스 성장 마스터키 세미나 포스터",
@@ -52,8 +54,8 @@ const COURSES: {
   },
   {
     href: "/edu/startup-class#notify",
-    img: "/startup/startupjk.png",
-    alt: "그로우 에듀 창업 세미나 강의",
+    img: "/edu/edustartup.jpg",
+    alt: "그로우 에듀 창업 세미나 포스터",
     title: "창업 세미나",
     target: "창업을 앞둔 예비 대표님",
     points: [
@@ -65,8 +67,8 @@ const COURSES: {
   },
   {
     href: "/edu/fc-class#notify",
-    img: "/legacy/shared/2c27053d77aa7.jpg",
-    alt: "그로우 에듀 정규 FC 클래스 교육 현장",
+    img: "/edu/edufc-poster.jpg",
+    alt: "그로우 에듀 정규 FC 클래스 포스터",
     title: "정규 FC 클래스",
     target: "운영 중인 센터의 대표님과 실무자",
     points: [
@@ -79,8 +81,8 @@ const COURSES: {
   {
     // 카드 문구는 /edu/gx-class 페이지의 확정 카피에서 가져왔다
     href: "/edu/gx-class#notify",
-    img: "/edu/gx-class/gx-community-group.jpg",
-    alt: "그로우 에듀 그룹운동 비즈니스 클래스 수강생 단체사진",
+    img: "/edu/edugx.jpg",
+    alt: "그로우 에듀 그룹운동 비즈니스 클래스 포스터",
     title: "그룹운동 비즈니스 클래스",
     target: "이미 그룹운동을 운영 중인 대표와 관리자",
     points: [
@@ -93,8 +95,8 @@ const COURSES: {
   {
     // 카드 문구는 /edu/diagnostic-consultant 페이지의 확정 카피에서 가져왔다
     href: "/edu/diagnostic-consultant",
-    img: "/edu/dcc/field.jpg",
-    alt: "진단 컨설턴트 양성과정 현장실습",
+    img: "/edu/edudcc.jpg",
+    alt: "진단 컨설턴트 양성과정 포스터",
     title: "진단 컨설턴트 양성과정 1기",
     target: `9회 과정 · 최대 10명 선발 · ${DCC_OPEN_KO} 개강`,
     points: [
@@ -220,29 +222,20 @@ export default function EduHub() {
               "group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141414] transition-all duration-200 hover:-translate-y-1 hover:border-[#22B573] hover:shadow-[0_16px_40px_rgba(0,0,0,0.5)]";
             return (
             <Link key={c.href} href={c.href} className={courseCls}>
-              <div className="relative aspect-video w-full overflow-hidden bg-[#1c1c1c]">
-                {c.img ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={c.img}
-                    alt={c.alt}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    style={c.imgPos ? { objectPosition: c.imgPos } : undefined}
-                  />
-                ) : (
-                  <div
-                    role="img"
-                    aria-label={c.alt}
-                    className="flex h-full w-full items-center justify-center text-sm font-bold text-gray-500"
-                  >
-                    [대표 이미지]
-                  </div>
-                )}
-                <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold text-white">
-                  {c.badge}
-                </span>
+              <div className="relative aspect-square w-full overflow-hidden bg-[#1c1c1c]">
+                <Image
+                  src={c.img}
+                  alt={c.alt}
+                  fill
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  style={{ objectPosition: c.imgPos ?? "center top" }}
+                />
               </div>
               <div className="flex flex-1 flex-col p-6">
+                <span className="mb-3 self-start rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-white">
+                  {c.badge}
+                </span>
                 <h3 className="text-xl font-black text-white group-hover:text-[#22B573]">
                   {c.title}
                 </h3>
