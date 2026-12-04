@@ -242,7 +242,7 @@ function ServiceCard({ card }: { card: Card }) {
 
 export default function ServiceCategoryGrid() {
   return (
-    <section className="bg-[#0A0A0A] py-14 sm:py-20">
+    <section id="services" className="scroll-mt-24 bg-[#0A0A0A] py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* 섹션 헤더 */}
         <div className="mb-10 text-center sm:mb-14">

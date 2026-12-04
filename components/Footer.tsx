@@ -53,6 +53,7 @@ export default function Footer() {
             <h4 className="text-sm font-bold text-white mb-4 uppercase tracking-wider">서비스</h4>
             <ul className="space-y-2.5">
               {[
+                { label: "회사 소개", href: "/about" },
                 { label: "창업솔루션", href: "/consulting/startup" },
                 { label: "위탁솔루션", href: "/consulting/outsourcing" },
                 { label: "기업/커뮤니티 위탁", href: "/consulting/community" },

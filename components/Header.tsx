@@ -66,6 +66,12 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   {
+    label: "여긴 어떤곳일까?",
+    href: "/about",
+    desc: "직접 운영해 본 사람들이 만든 피트니스 컨설팅 회사, 더그로우 이야기",
+    external: false,
+  },
+  {
     label: "창업솔루션",
     href: "/consulting/startup",
     desc: "헬스장, 필라테스 등 창업을 준비 중이신 분들을 위한 맞춤 솔루션",

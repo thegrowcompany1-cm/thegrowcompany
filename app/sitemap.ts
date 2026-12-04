@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 // 사이트에 실제 존재하는 라우트 목록. 페이지 추가 시 여기에 경로를 더하세요.
 const ROUTES = [
   "/",
+  "/about",
   "/consulting/startup",
   "/consulting/startup/takeover",
   "/consulting/startup/location",
