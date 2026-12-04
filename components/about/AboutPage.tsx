@@ -54,15 +54,14 @@ const PEOPLE = [
 
 const CSS = `
 .ab{word-break:keep-all}
-.ab-rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
-.ab-rv.is-in{opacity:1;transform:none}
+@media (scripting:enabled){.ab-rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}.ab-rv.is-in{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ab-rv{opacity:1;transform:none;transition:none}}
-.ab-hero-green{background:linear-gradient(0deg,#006b12 0%,#009519 48%,rgba(0,149,25,.82) 66%,rgba(0,149,25,0) 92%)}
-@media (min-width:1024px){.ab-hero-green{background:linear-gradient(160deg,#00b81f 0%,#009519 45%,#006b12 100%);clip-path:polygon(0 0,68% 0,44% 100%,0 100%)}}
+.ab-hero-green{background:linear-gradient(160deg,#00b81f 0%,#009519 45%,#006b12 100%);clip-path:polygon(0 0,68% 0,44% 100%,0 100%)}
+.ab-hero-m{background:linear-gradient(180deg,#009519 0%,#007a14 100%)}
+@media (min-width:1024px){.ab-hero-m{background:none}}
 .ab-quote{font-family:Georgia,'Times New Roman',serif}
 .ab-think{position:relative;padding-left:22px}
 .ab-think::before{content:"";position:absolute;left:0;top:.35em;bottom:.35em;width:4px;border-radius:2px;background:#009519}
-.ab-num{background:linear-gradient(180deg,#fff 30%,#9be7a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ab-svc{transition:background-color .25s,color .25s}
 .ab-svc:hover{background:#009519;color:#fff}
 .ab-svc:hover .ab-svc-d{color:rgba(255,255,255,.92)}
@@ -92,11 +91,13 @@ export default function AboutPage() {
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
       {/* 1. 히어로 — 질문 */}
-      <section className="relative isolate flex min-h-[640px] items-end overflow-hidden lg:min-h-[720px] lg:items-center">
-        <Image src={HERO_IMG} alt="더그로우컴퍼니 현장 행사 단체 사진" fill priority sizes="100vw" className="-z-20 object-cover object-center" />
-        <div className="absolute inset-0 -z-10 bg-black/45" />
-        <div className="ab-hero-green absolute inset-0 -z-10 opacity-[.94]" />
-        <div className="mx-auto w-full max-w-6xl px-5 pb-16 pt-28 sm:px-8 lg:py-0">
+      <section className="relative isolate overflow-hidden lg:flex lg:min-h-[720px] lg:items-center">
+        <div className="relative aspect-[16/9] w-full lg:absolute lg:inset-0 lg:-z-20 lg:aspect-auto">
+          <Image src={HERO_IMG} alt="더그로우컴퍼니 현장 행사 단체 사진" fill priority sizes="100vw" className="object-cover object-center" />
+          <div className="absolute inset-0 hidden bg-black/45 lg:block" />
+        </div>
+        <div className="ab-hero-green absolute inset-0 -z-10 hidden opacity-[.94] lg:block" />
+        <div className="ab-hero-m mx-auto w-full max-w-6xl px-5 pb-14 pt-10 sm:px-8 lg:bg-none lg:py-0">
           <div className="max-w-[640px]">
             <p className="mb-6 text-base font-black tracking-[0.5em] text-white sm:text-lg">여 긴 어 떤 곳 일 까</p>
             <h1 className="text-[30px] font-black leading-[1.3] text-white sm:text-[44px] lg:text-[54px]">
@@ -104,7 +105,7 @@ export default function AboutPage() {
             </h1>
             <p className="mt-6 text-lg font-bold text-white sm:text-xl">더그로우는 이 한 줄에서 시작했습니다.</p>
           </div>
-          <a href="#why" className="ab-cue mt-12 inline-flex flex-col items-center gap-2 text-sm font-bold text-white lg:mt-16">
+          <a href="#why" className="ab-cue mt-10 inline-flex flex-col items-center gap-2 text-sm font-bold text-white lg:mt-16">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#009519]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
             </span>
@@ -208,10 +209,10 @@ export default function AboutPage() {
         <div className="relative mx-auto max-w-5xl">
           <Reveal>
             <p className="text-lg font-black tracking-[0.2em] text-white sm:text-xl">더그로우의 단 하나의 원칙</p>
-            <h2 className="mt-5 text-[40px] font-black leading-[1.15] sm:text-[64px] lg:text-[84px]">
-              고객은
+            <h2 className="mt-5 text-[42px] font-black leading-[1.15] sm:text-[64px] lg:text-[84px]">
+              고객은 언제나
               <br />
-              언제나 소비자입니다.
+              소비자입니다.
             </h2>
           </Reveal>
           <div className="mt-16 grid gap-5 lg:grid-cols-2 lg:gap-6">
@@ -253,7 +254,7 @@ export default function AboutPage() {
             {NUMBERS.map((n, i) => (
               <Reveal key={n.l} delay={i * 100}>
                 <div className="border-t-2 border-[#009519] pt-6">
-                  <p className="ab-num text-[44px] font-black leading-none sm:text-[60px] lg:text-[68px]">{n.v}</p>
+                  <p className="text-[40px] text-white font-black leading-none sm:text-[60px] lg:text-[68px]">{n.v}</p>
                   <p className="mt-4 text-[15px] font-bold leading-snug text-[#CCCCCC] sm:text-base">{n.l}</p>
                 </div>
               </Reveal>
