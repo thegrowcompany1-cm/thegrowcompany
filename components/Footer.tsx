@@ -57,7 +57,6 @@ export default function Footer() {
                 { label: "위탁솔루션", href: "/consulting/outsourcing" },
                 { label: "기업/커뮤니티 위탁", href: "/consulting/community" },
                 { label: "진단솔루션", href: "/consulting/diagnosis" },
-                { label: "솔루션사례", href: "/consulting/cases" },
                 { label: "정규 FC 클래스", href: "/edu/fc-class" },
                 { label: "창업 클래스", href: "/edu/startup-class" },
               ].map((link) => {
