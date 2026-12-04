@@ -11,7 +11,7 @@ import Reveal from "./Reveal";
  */
 const TEAM_PHOTO: string | null = null;
 
-const HERO_IMG = "/edu/gx-class/gx-community-group.jpg";
+const HERO_IMG = "/legacy/startup-class/577699bfe5a3e.jpg"; // 그로우 아카데미 원데이 클래스 수료 (직원 단체 사진 생기면 교체)
 
 const NUMBERS = [
   { v: "250+", l: "함께 연 헬스장·필라테스 센터" },
@@ -32,7 +32,6 @@ const SERVICES = [
 const FIELD = [
   { src: "/legacy/startup/6aeda0e2f50ad.jpg", c: "입지 임장", w: 1050, h: 1400 },
   { src: "/legacy/startup/482325a2e8663.jpg", c: "오픈 프리세일 상담", w: 1600, h: 1200 },
-  { src: "/legacy/startup-class/577699bfe5a3e.jpg", c: "그로우 아카데미 원데이 클래스", w: 1080, h: 1184 },
   { src: "/legacy/fc-class/4b9ce2fb80778.jpg", c: "정규 FC 세미나", w: 1440, h: 1440 },
   { src: "/edu/dcc/field.jpg", c: "현장 진단 미팅", w: 1144, h: 644 },
   { src: "/legacy/startup/badee82e80f1a.jpg", c: "공실 실측", w: 1050, h: 1400 },
@@ -93,7 +92,7 @@ export default function AboutPage() {
       {/* 1. 히어로 — 질문 */}
       <section className="relative isolate overflow-hidden lg:flex lg:min-h-[720px] lg:items-center">
         <div className="relative aspect-[16/9] w-full lg:absolute lg:inset-0 lg:-z-20 lg:aspect-auto">
-          <Image src={HERO_IMG} alt="더그로우컴퍼니 현장 행사 단체 사진" fill priority sizes="100vw" className="object-cover object-center" />
+          <Image src={HERO_IMG} alt="그로우 아카데미 원데이 클래스 수료 단체 사진" fill priority sizes="100vw" className="object-cover object-[50%_40%]" />
           <div className="absolute inset-0 hidden bg-black/45 lg:block" />
         </div>
         <div className="ab-hero-green absolute inset-0 -z-10 hidden opacity-[.94] lg:block" />
