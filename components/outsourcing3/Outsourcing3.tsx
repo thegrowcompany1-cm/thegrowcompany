@@ -156,6 +156,10 @@ function ApplyForm() {
   const [phone, setPhone] = useState("");
   const [phoneCheck, setPhoneCheck] = useState("");
   const [type, setType] = useState("");
+  // 확인 칸 판정: 위 번호와 같은 자릿수까지 입력했을 때만 일치/불일치를 보여 준다(입력 중 깜빡임 방지)
+  const pd = phone.replace(/[^0-9]/g, "");
+  const cd = phoneCheck.replace(/[^0-9]/g, "");
+  const checkState: "" | "ok" | "bad" = pd.length < 10 || cd.length < pd.length ? (cd.length > 0 && !pd.startsWith(cd) ? "bad" : "") : cd === pd ? "ok" : "bad";
   const [concern, setConcern] = useState("");
   const [routeDetected, setRouteDetected] = useState(true);
   const [sending, setSending] = useState(false);
@@ -313,11 +317,11 @@ function ApplyForm() {
               value={phoneCheck}
               onChange={(e) => setPhoneCheck(fmtPhone(e.target.value))}
               onPaste={(e) => e.preventDefault()}
-              className={`${inputCls} ${phoneCheck.length >= 12 && phoneCheck !== phone ? "border-[#D14343]" : ""}`}
+              className={`${inputCls} ${checkState === "bad" ? "border-[#D14343]! focus:border-[#D14343]!" : ""}`}
             />
-            {phoneCheck.length >= 12 && phoneCheck !== phone ? (
+            {checkState === "bad" ? (
               <p className="text-[13px] font-bold text-[#D14343]">위 연락처와 일치하지 않습니다.</p>
-            ) : phoneCheck.length >= 12 && phoneCheck === phone ? (
+            ) : checkState === "ok" ? (
               <p className="text-[13px] font-bold text-[#007A14]">연락처가 일치합니다.</p>
             ) : null}
           </div>
