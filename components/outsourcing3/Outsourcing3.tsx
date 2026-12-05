@@ -2,12 +2,12 @@
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 매장 위탁운영 간단 랜딩(C안) — 메타 광고 전용 /consulting/outsourcing3
-//  · 원본 아티팩트: 「위탁운영 간단 랜딩 (무료 방문 진단)」을 사이트 초록으로 옮기고 내용을 보강
-//  · 구성: 히어로(실제 마감 숫자) → 마감 보고 사진 3장 → 영상 후기 3개 → 고민 → 주차별 매출(3주차 반등)
-//          → 진행 4단계 → 실적 숫자 → 카톡 후기 → FAQ → 신청
+//  · 디자인 원본: 아티팩트 「위탁운영 간단 랜딩 (무료 방문 진단)」 v2 보드(V2.dc.html)
+//  · 흐름: 히어로(공감) → 공감 체크 5 → 더그로우가 하는 일(문제→해결 4) → 진행 4단계 + 주차별 매출
+//          → 결과 슬라이드(매출 마감 보고 + 카톡 후기) → 영상 후기 → FAQ → 신청
 //  · 폼: /consulting/outsourcing2 와 같은 항목(이름·연락처·종목 필수 / 지역·고민 선택 / 유입경로 자동)
 //        같은 Apps Script·토큰·source(위탁상담2). 시트에서는 신청경로 끝 "랜딩: v3" 로 구분
-//  · 수치 출처: 마감 보고 사진(public/wt/lp3), 실적 숫자는 outsourcing2 와 같은 값(750+ / 540+ / 130%)
+//  · 수치 출처: 마감 보고 사진(public/wt/lp3) — 그 밖의 실적 수치는 쓰지 않는다
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from "react";
@@ -16,37 +16,26 @@ import Image from "next/image";
 
 const FORM_ACTION =
   "https://script.google.com/macros/s/AKfycbyTIVLMDS-DQjOZ1fIP9DbzJ2NONxyn6mdjEik1_ZG31XB9TVO0Y5_odvFwO1M0AcJ21Q/exec";
-const FORM_SOURCE = "위탁상담2";
+const FORM_SOURCE = "위탁상담2"; // 시트 "위탁상담2" 탭에 함께 쌓는다. 랜딩 구분은 route(신청경로)의 "랜딩: v3"
 const FORM_TOKEN = "grow2026secure";
 const VARIANT = "v3";
 const IFRAME = "wt3_hidden_iframe";
 
-/** 실제 위탁 현장 마감 보고(카톡) — 매장명·담당자는 가림 처리된 원본 */
-const SALES = [
-  {
-    src: "/wt/lp3/sales-1.jpg",
-    w: 1080,
-    h: 1732,
-    tag: "필라테스 · 43일 위탁",
-    big: "1억 1,675만 원",
-    sub: "신규 100건 · 재등록 25건 · 업셀링 5건",
-  },
-  {
-    src: "/wt/lp3/sales-2.jpg",
-    w: 1080,
-    h: 1822,
-    tag: "47일 위탁 현장",
-    big: "1억 101만 원",
-    sub: "신규 64건 · 재등록 25건",
-  },
-  {
-    src: "/wt/lp3/sales-3.jpg",
-    w: 1080,
-    h: 1653,
-    tag: "필라테스 · 7주차 중간 보고",
-    big: "9,670만 원",
-    sub: "1주차부터 매주 매출 기록",
-  },
+/** 결과 슬라이드: 실제 위탁 현장 마감 보고(매장명 가림) + 대표님 카톡 후기 */
+type Slide =
+  | { kind: "sales"; src: string; w: number; h: number; tag: string; big: string; sub: string }
+  | { kind: "review"; src: string; w: number; h: number };
+const RESULTS: Slide[] = [
+  { kind: "sales", src: "/wt/lp3/sales-1.jpg", w: 1080, h: 1732, tag: "매출 보고 · 필라테스 43일 위탁", big: "누적 1억 1,675만 원", sub: "신규 100건 · 재등록 25건" },
+  { kind: "sales", src: "/wt/lp3/sales-2.jpg", w: 1080, h: 1822, tag: "매출 보고 · 47일 위탁 현장", big: "누적 1억 101만 원", sub: "신규 64건 · 재등록 25건" },
+  { kind: "sales", src: "/wt/lp3/sales-3.jpg", w: 1080, h: 1653, tag: "매출 보고 · 필라테스 7주차", big: "누적 9,670만 원", sub: "1주차부터 매주 기록" },
+  { kind: "review", src: "/wt/wtkakaoreview1.png", w: 406, h: 525 },
+  { kind: "review", src: "/wt/wtkakaoreview2.png", w: 420, h: 597 },
+  { kind: "review", src: "/wt/wtkakaoreview4.png", w: 398, h: 576 },
+  { kind: "review", src: "/wt/wtkakaoreview5.png", w: 394, h: 593 },
+  { kind: "review", src: "/wt/wtkakaoreview8.png", w: 407, h: 525 },
+  { kind: "review", src: "/wt/wtkakaoreview9.png", w: 394, h: 602 },
+  { kind: "review", src: "/wt/wtkakaoreview10.png", w: 390, h: 538 },
 ];
 
 /** 43일 위탁 현장의 주차별 매출(만 원) — sales-1 마감 보고 그대로 */
@@ -58,93 +47,33 @@ const VIDEOS = [
   { src: "/reviews/review-wt3.mp4", poster: "/reviews/review-wt3.jpg" },
 ];
 
-const REVIEWS = [
-  { src: "/wt/wtkakaoreview1.png", w: 406, h: 525 },
-  { src: "/wt/wtkakaoreview2.png", w: 420, h: 597 },
-  { src: "/wt/wtkakaoreview4.png", w: 398, h: 576 },
-  { src: "/wt/wtkakaoreview5.png", w: 394, h: 593 },
-  { src: "/wt/wtkakaoreview8.png", w: 407, h: 525 },
-  { src: "/wt/wtkakaoreview9.png", w: 394, h: 602 },
-  { src: "/wt/wtkakaoreview10.png", w: 390, h: 538 },
-  { src: "/wt/wtkakaoreview6.png", w: 372, h: 698 },
+const CHECKS = [
+  "광고비는 나가는데 문의가 늘지 않습니다",
+  "상담까지 와도 “생각해 볼게요”로 끝납니다",
+  "만료 회원이 재등록 없이 빠져나갑니다",
+  "직원은 있는데 매출을 책임지는 사람이 없습니다",
+  "하루 운영에 쫓겨 문제를 들여다볼 시간이 없습니다",
 ];
 
-const PAINS = [
-  {
-    t: "광고를 해도 신규 회원이 모이지 않습니다",
-    d: "돈은 쓰는데 문의도, 등록도 늘지 않습니다.",
-    icon: (
-      <>
-        <path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z" />
-        <path d="M16 9a4 4 0 0 1 0 6" />
-        <path d="M19 6a8 8 0 0 1 0 12" />
-      </>
-    ),
-  },
-  {
-    t: "상담은 오는데 등록으로 이어지지 않습니다",
-    d: "체험까지 와 놓고 \"생각해 볼게요\"로 끝납니다.",
-    icon: (
-      <>
-        <path d="M4 5h16v11H9l-5 4z" />
-        <path d="M9 10h6" />
-      </>
-    ),
-  },
-  {
-    t: "재등록률을 어떻게 올려야 할지 모르겠습니다",
-    d: "어렵게 모은 회원이 기간이 끝나면 빠져나갑니다.",
-    icon: (
-      <>
-        <path d="M3 12a9 9 0 1 0 3-6.7" />
-        <path d="M3 4v5h5" />
-        <path d="M12 8v4l3 2" />
-      </>
-    ),
-  },
-  {
-    t: "무엇부터 손대야 할지 막막합니다",
-    d: "하루 운영에 쫓겨 문제를 들여다볼 시간이 없습니다.",
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7.5v5" />
-        <path d="M12 16.5h.01" />
-      </>
-    ),
-  },
+const SOLVES = [
+  { p: "신규 회원이 들어오지 않는다", t: "신규 모집을 직접 돌립니다", d: "광고와 프리세일 구조를 다시 짜고, 문의가 들어오는 길을 정리합니다." },
+  { p: "상담이 등록으로 이어지지 않는다", t: "상담과 등록을 현장에서 합니다", d: "상주 인력이 상담을 직접 진행합니다. 가격표와 상담 동선도 등록이 되는 쪽으로 다시 설계합니다." },
+  { p: "회원이 재등록 없이 빠져나간다", t: "만료 회원을 재등록으로 돌립니다", d: "만료 예정 회원을 미리 관리하고, 재등록 상담을 사람이 아닌 체계로 만듭니다." },
+  { p: "운영이 대표님 한 사람에게 달려 있다", t: "운영을 체계로 바꿉니다", d: "직원 역할과 일일 마감을 정하고, 매주 매출을 숫자로 보고드립니다." },
 ];
 
 const STEPS = [
-  { k: "1~2주차", t: "현장 진단과 판 다시 짜기", d: "센터에 상주하며 상담 동선, 가격표, 회원 데이터를 뜯어봅니다. 매출이 막힌 지점부터 고칩니다." },
-  { k: "3주차~", t: "신규 모집과 등록 전환", d: "프리세일과 상담 화법으로 문의를 등록으로 바꿉니다. 이 구간에서 매출이 크게 움직입니다." },
-  { k: "운영 중", t: "재등록·직원 체계화", d: "재등록 관리, 직원 역할, 일일 마감을 감이 아닌 체계로 바꿉니다. 매주 매출을 보고드립니다." },
-  { k: "종료 후", t: "대표님 혼자서도 굴러가게", d: "위탁이 끝난 뒤에도 같은 방식으로 운영하실 수 있게 넘겨드립니다." },
-];
-
-const NUMBERS = [
-  { v: "750+", l: "매장 운영 경험" },
-  { v: "540+", l: "현장 상주 위탁" },
-  { v: "130%", l: "평균 매출 상승률" },
+  { k: "1~2주차", t: "현장 진단과 판 다시 짜기", d: "상주하며 상담 동선, 가격표, 회원 데이터를 뜯어봅니다." },
+  { k: "3주차~", t: "신규 모집과 등록 전환", d: "프리세일과 상담으로 문의를 등록으로 바꿉니다." },
+  { k: "운영 중", t: "재등록 · 직원 체계화", d: "재등록 관리와 일일 마감을 자리 잡게 하고 매주 보고드립니다." },
+  { k: "종료 후", t: "대표님 혼자서도 굴러가게", d: "끝난 뒤에도 같은 방식으로 운영하시도록 넘겨드립니다." },
 ];
 
 const FAQ = [
-  {
-    q: "무료 방문 진단을 받으면 위탁 계약을 해야 하나요",
-    a: "아니요. 진단은 매장의 현재 상황을 확인하는 단계입니다. 진단 내용을 보신 뒤 진행 여부를 결정하시면 됩니다.",
-  },
-  {
-    q: "정말 매장에 사람이 상주하나요",
-    a: "네. 위탁 기간 동안 저희 인력이 매장에 직접 상주하며 상담, 모집, 운영을 함께 실행합니다.",
-  },
-  {
-    q: "기간과 비용은 어떻게 되나요",
-    a: "1개월 기준으로 보통 1개월에서 45일 정도 진행합니다. 수수료는 후불 방식이며, 산정 기준은 진단 후 매장 상황에 맞춰 안내드리고 계약서에 명시합니다.",
-  },
-  {
-    q: "매출 상승을 보장하나요",
-    a: "보장해 드리지는 않습니다. 현장 상주 실적과 운영 시스템으로 최선을 다하지만, 결과는 매장 상황에 따라 다를 수 있습니다. 그래서 진단을 먼저 받아보시길 권합니다.",
-  },
+  { q: "진단 받으면 계약해야 하나요", a: "아니요. 진단은 현재 상황을 확인하는 단계입니다. 결과를 보고 결정하시면 됩니다." },
+  { q: "정말 사람이 상주하나요", a: "네. 위탁 기간 동안 저희 인력이 매장에 직접 상주하며 상담·모집·운영을 함께 실행합니다." },
+  { q: "기간과 비용은요", a: "보통 1개월~45일입니다. 수수료는 후불이고, 기준은 진단 후 안내드리고 계약서에 명시합니다." },
+  { q: "매출 상승을 보장하나요", a: "보장하지는 않습니다. 결과는 매장 상황에 따라 다르기 때문에 진단을 먼저 권해드립니다." },
 ];
 
 type Gtag = (...args: unknown[]) => void;
@@ -536,21 +465,32 @@ function AutoSlider({ children, interval = 3500, paused = false, label }: { chil
   );
 }
 
-/* ── 마감 보고 사진: 처음엔 위쪽만, 누르면 전체 ─────────────────────────── */
-function SalesCard({ s, onToggle }: { s: (typeof SALES)[number]; onToggle: (open: boolean) => void }) {
+/* ── 결과 슬라이드 카드: 매출 보고는 숫자 + 원본 위쪽(누르면 전체), 후기는 카톡 캡처 ── */
+function ResultCard({ s, onToggle }: { s: Slide; onToggle: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
+  if (s.kind === "review") {
+    return (
+      <div className="overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white">
+        <div className="px-[18px] pb-3 pt-4">
+          <p className="text-[12px] font-bold text-[#007A14]">대표님 후기</p>
+          <p className="mt-1 text-[18px] font-black">맡겨본 대표님의 카톡</p>
+        </div>
+        <div className="bg-[#ABC1D1]">
+          <Image src={s.src} alt="위탁운영 대표님 카카오톡 후기" width={s.w} height={s.h} sizes="320px" className="h-auto w-full" />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white">
-      <div className="px-5 pb-4 pt-5">
-        <p className="text-[13px] font-bold text-[#007A14]">{s.tag}</p>
-        <p className="mt-1 text-[30px] font-black leading-tight tracking-[-0.02em] text-[#111]">
-          누적 <span className="text-[#009519]">{s.big}</span>
-        </p>
-        <p className="mt-1 text-[14px] font-medium text-[#555]">{s.sub}</p>
+      <div className="px-[18px] pb-3 pt-4">
+        <p className="text-[12px] font-bold text-[#007A14]">{s.tag}</p>
+        <p className="mt-1 text-[24px] font-black tracking-[-0.02em]">{s.big}</p>
+        <p className="mt-0.5 text-[13px] text-[#555]">{s.sub}</p>
       </div>
       <div className={`relative ${open ? "" : "max-h-[300px] overflow-hidden"}`}>
-        <Image src={s.src} alt={`${s.tag} 매출 마감 보고 카카오톡 캡처`} width={s.w} height={s.h} sizes="(min-width:520px) 472px, 100vw" className="h-auto w-full" />
-        {!open ? <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" /> : null}
+        <Image src={s.src} alt={`${s.tag} 카카오톡 캡처`} width={s.w} height={s.h} sizes="320px" className="h-auto w-full" />
+        {!open ? <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white to-transparent" /> : null}
       </div>
       <button
         type="button"
@@ -559,9 +499,9 @@ function SalesCard({ s, onToggle }: { s: (typeof SALES)[number]; onToggle: (open
           onToggle(!open);
           if (!open) ga("view_sales_report", { report: s.tag });
         }}
-        className="w-full border-t border-[#EEE] py-3.5 text-[14px] font-bold text-[#333]"
+        className="w-full border-t border-[#EEE] py-3 text-[14px] font-bold text-[#333]"
       >
-        {open ? "접기" : "마감 보고 원본 전체 보기 ↓"}
+        {open ? "접기" : "보고 원본 전체 보기 ↓"}
       </button>
     </div>
   );
@@ -613,11 +553,19 @@ function VideoRow() {
   );
 }
 
+const CheckIcon = () => (
+  <span className="flex h-6 w-6 flex-none items-center justify-center rounded-[7px] bg-[#009519]">
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12l5 5 9-10" />
+    </svg>
+  </span>
+);
+
 export default function Outsourcing3() {
   const heroRef = useRef<HTMLElement>(null);
   const applyRef = useRef<HTMLElement>(null);
   const [showBar, setShowBar] = useState(false);
-  const [salesOpen, setSalesOpen] = useState(0);
+  const [openCount, setOpenCount] = useState(0);
   const maxWeek = Math.max(...WEEKS);
 
   // 하단 고정 버튼: 히어로·신청 영역이 보이는 동안 숨긴다
@@ -636,221 +584,224 @@ export default function Outsourcing3() {
   }, []);
 
   const goApply = (loc: string) => () => ga("cta_click", { cta_location: loc });
-  const Cta = ({ loc, dark }: { loc: string; dark?: boolean }) => (
-    <a
-      href="#apply"
-      onClick={goApply(loc)}
-      className={`flex min-h-[60px] items-center justify-center rounded-[14px] text-[19px] font-black transition-colors ${
-        dark ? "bg-[#009519] text-white hover:bg-[#007a14]" : "bg-[#111111] text-white hover:bg-[#000]"
-      }`}
-    >
-      무료 방문 진단 신청하기 →
-    </a>
-  );
+  const eyebrow = "text-sm font-bold text-[#007A14]";
+  const h2 = "text-[26px] font-black leading-[1.4] tracking-[-0.02em]";
 
   return (
     <main className="bg-[#E9ECEA] text-[#111111] [word-break:keep-all]">
       <div className="mx-auto w-full max-w-[520px] bg-white">
-        {/* 1. 히어로 — 실제 마감 숫자 */}
-        <section ref={heroRef} className="relative overflow-hidden bg-[#111111] px-6 pb-12 pt-12">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#009519]/25 blur-3xl" />
-          <p className="relative text-sm font-bold tracking-[0.04em] text-[#2FBF5F]">헬스장 · 필라테스 위탁운영</p>
-          <p className="relative mt-6 text-[15px] font-bold text-[#BDBDBD]">매출이 멈춰 있던 필라테스 센터, 위탁 43일 마감 보고</p>
-          <p className="relative mt-2 text-[38px] font-black leading-[1.15] tracking-[-0.03em] text-white min-[400px]:text-[42px]">
-            누적 <span className="whitespace-nowrap"><span className="text-[#2FBF5F]">1억 1,675만</span> 원</span>
-          </p>
-          <h1 className="relative mt-6 text-[26px] font-black leading-[1.4] tracking-[-0.02em] text-white">
-            매출이 안 나오는 지금,
+        {/* 1. 히어로 — 공감 */}
+        <section ref={heroRef} className="flex flex-col gap-[18px] bg-[#111111] px-6 pb-11 pt-[52px]">
+          <p className="text-sm font-bold tracking-[0.04em] text-[#2FBF5F]">헬스장 · 필라테스 · PT샵 위탁운영</p>
+          <h1 className="text-[34px] font-black leading-[1.32] tracking-[-0.03em] text-white">
+            매출은 그대로인데
             <br />
-            혼자 버티지 마세요.
+            고정비는 매달 나갑니다.
           </h1>
-          <p className="relative mt-3 text-base leading-[1.65] text-[#C9C9C9]">저희 팀이 센터에 직접 상주하며 매출이 막힌 지점부터 고칩니다.</p>
-          <div className="relative mt-7">
-            <Cta loc="hero" dark />
-          </div>
-          <p className="relative mt-3 text-center text-[13px] leading-normal text-[#9A9A9A]">비용 없이 1회 방문 · 진단을 받아보고 결정하셔도 됩니다</p>
-        </section>
-
-        {/* 2. 마감 보고 사진 */}
-        <section className="flex flex-col gap-6 bg-[#F5F5F5] px-6 py-14">
-          <div className="flex flex-col gap-3">
-            <p className="text-sm font-bold tracking-[0.04em] text-[#007A14]">실제 위탁 현장 마감 보고</p>
-            <h2 className="text-[27px] font-black leading-[1.35] tracking-[-0.02em]">
-              말보다
-              <br />
-              매주 올린 매출 보고를 보여드립니다
-            </h2>
-            <p className="text-[15px] leading-[1.6] text-[#666]">대표님 단톡방에 매주 그대로 올라간 보고입니다. 매장명만 가렸습니다.</p>
-          </div>
-          <div className="-mx-6">
-            <AutoSlider label="위탁 현장 매출 마감 보고" interval={4500} paused={salesOpen > 0}>
-              {SALES.map((s) => (
-                <div key={s.src} className="w-[86%] flex-none snap-center">
-                  <SalesCard s={s} onToggle={(o) => setSalesOpen((n) => n + (o ? 1 : -1))} />
-                </div>
-              ))}
-            </AutoSlider>
-          </div>
-          <p className="text-[12px] leading-relaxed text-[#888]">* 결과는 매장 상황에 따라 다를 수 있습니다.</p>
-        </section>
-
-        {/* 3. 영상 후기 */}
-        <section className="flex flex-col gap-6 bg-[#111111] py-14">
-          <div className="flex flex-col gap-3 px-6">
-            <p className="text-sm font-bold tracking-[0.04em] text-[#2FBF5F]">맡겨본 대표님의 이야기</p>
-            <h2 className="text-[26px] font-black leading-[1.4] tracking-[-0.02em] text-white">
-              “저도 처음엔
-              <br />
-              남에게 맡기는 게 제일 불안했습니다”
-            </h2>
-            <p className="text-sm text-[#9A9A9A]">자동으로 넘어갑니다 · 눌러서 재생하세요</p>
-          </div>
-          <VideoRow />
-        </section>
-
-        {/* 4. 고민 공감 */}
-        <section className="flex flex-col gap-7 px-6 py-14">
-          <h2 className="text-[25px] font-black leading-[1.5] tracking-[-0.02em]">
-            열심히 하는데도 결과가
+          <p className="text-base leading-[1.7] text-[#C9C9C9]">
+            광고를 돌려도, 상담을 해도 등록이 안 된다면.
             <br />
-            안 나올 때가 가장 힘듭니다.
-          </h2>
-          <div className="flex flex-col gap-3">
-            {PAINS.map((p) => (
-              <div key={p.t} className="flex items-start gap-3.5 rounded-2xl bg-[#F5F5F5] p-5">
-                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D14343" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-none">
-                  {p.icon}
+            어디서 새는지 혼자서는 잘 안 보입니다.
+          </p>
+          <a
+            href="#apply"
+            onClick={goApply("hero")}
+            className="mt-2 flex min-h-[60px] items-center justify-center rounded-[14px] bg-[#009519] text-[19px] font-black text-white transition-colors hover:bg-[#007a14]"
+          >
+            무료 방문 진단 신청하기 →
+          </a>
+          <p className="text-center text-[13px] text-[#9A9A9A]">비용 없이 1회 방문 · 진단만 받아보셔도 됩니다</p>
+          <div className="mt-1.5 grid grid-cols-3 gap-2">
+            {[
+              { t: "현장 상주", i: <><path d="M3 21h18" /><path d="M5 21V8l7-5 7 5v13" /><path d="M10 21v-6h4v6" /></> },
+              { t: "매주 매출 보고", i: <><path d="M4 19h16" /><path d="M7 15v-4" /><path d="M12 15V7" /><path d="M17 15v-6" /></> },
+              { t: "수수료 후불", i: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18" /><path d="M7 15h4" /></> },
+            ].map((x) => (
+              <div key={x.t} className="flex flex-col items-center gap-1.5 rounded-xl bg-[#1B1B1B] px-1.5 py-3.5">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2FBF5F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  {x.i}
                 </svg>
-                <div className="flex min-w-0 flex-col gap-1.5">
-                  <h3 className="text-[17px] font-bold leading-[1.45]">{p.t}</h3>
-                  <p className="text-[15px] leading-[1.6] text-[#666666]">{p.d}</p>
+                <p className="text-center text-[13px] font-bold text-white">{x.t}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 2. 공감 체크 */}
+        <section className="flex flex-col gap-6 px-6 py-14">
+          <div className="flex flex-col gap-2.5">
+            <p className={eyebrow}>지금 센터 상황</p>
+            <h2 className={h2}>
+              하나라도 해당된다면
+              <br />
+              지금이 점검할 때입니다
+            </h2>
+          </div>
+          <ul className="flex flex-col gap-2.5">
+            {CHECKS.map((c) => (
+              <li key={c} className="flex items-center gap-3 rounded-[14px] bg-[#F5F5F5] px-[18px] py-[17px]">
+                <CheckIcon />
+                <span className="text-base font-bold leading-[1.45]">{c}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="rounded-2xl bg-[#111111] px-5 py-[22px]">
+            <p className="text-[18px] font-medium leading-[1.6] text-white">
+              대표님 잘못이 아닙니다.
+              <br />
+              <span className="font-black text-[#2FBF5F]">매일 그 안에 있으면 안 보이는 문제</span>가 있습니다.
+            </p>
+          </div>
+        </section>
+
+        {/* 3. 더그로우가 하는 일: 문제 → 해결 */}
+        <section className="flex flex-col gap-6 bg-[#F5F5F5] px-6 py-14">
+          <div className="flex flex-col gap-2.5">
+            <p className={eyebrow}>그래서 더그로우가 하는 일</p>
+            <h2 className={h2}>
+              말로 조언하지 않습니다.
+              <br />
+              센터에 들어가서 직접 합니다.
+            </h2>
+          </div>
+          <div className="flex flex-col gap-3">
+            {SOLVES.map((x, i) => (
+              <div key={x.t} className="overflow-hidden rounded-2xl bg-white">
+                <div className="flex items-center gap-2 bg-[#FBEAEA] px-[18px] py-3">
+                  <span className="text-[12px] font-black text-[#B42318]">문제</span>
+                  <span className="text-[14px] font-bold text-[#5A1A14]">{x.p}</span>
+                </div>
+                <div className="flex flex-col gap-2.5 p-[18px]">
+                  <h3 className="text-[19px] font-black leading-[1.4]">
+                    <span className="text-[#007A14]">{String(i + 1).padStart(2, "0")}</span> {x.t}
+                  </h3>
+                  <p className="text-[15px] leading-[1.65] text-[#555]">{x.d}</p>
                 </div>
               </div>
             ))}
           </div>
-          <p className="text-[19px] font-medium leading-[1.65]">
-            대표님 잘못이 아닙니다.
-            <br />
-            <span className="bg-[#EAF6EC] px-1 font-black text-[#0B3D17]">밖에서 봐야 보이는 문제</span>가 있습니다.
-          </p>
         </section>
 
-        {/* 5. 주차별 매출 — 3주차 반등 */}
-        <section className="flex flex-col gap-6 bg-[#F5F5F5] px-6 py-14">
-          <div className="flex flex-col gap-3">
-            <p className="text-sm font-bold tracking-[0.04em] text-[#007A14]">43일 위탁 현장의 주차별 매출</p>
-            <h2 className="text-[26px] font-black leading-[1.4] tracking-[-0.02em]">
+        {/* 4. 진행 흐름 + 주차별 매출 */}
+        <section className="flex flex-col gap-[26px] px-6 py-14">
+          <div className="flex flex-col gap-2.5">
+            <p className={eyebrow}>진행 방식</p>
+            <h2 className={h2}>
+              1개월~45일,
+              <br />
+              이렇게 진행됩니다
+            </h2>
+          </div>
+          <ol className="flex flex-col">
+            {STEPS.map((s, i) => {
+              const last = i === STEPS.length - 1;
+              return (
+                <li key={s.t} className="flex gap-4">
+                  <div className="flex flex-col items-center">
+                    <span className={`flex h-[30px] w-[30px] items-center justify-center rounded-full text-[14px] font-black text-white ${last ? "bg-[#111111]" : "bg-[#009519]"}`}>{i + 1}</span>
+                    {!last ? <span className="w-0.5 flex-1 bg-[#DADADA]" /> : null}
+                  </div>
+                  <div className={`flex flex-col gap-1 ${last ? "" : "pb-6"}`}>
+                    <p className="text-[13px] font-bold text-[#007A14]">{s.k}</p>
+                    <h3 className="text-[18px] font-black">{s.t}</h3>
+                    <p className="text-[15px] leading-[1.6] text-[#555]">{s.d}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="flex flex-col gap-3.5 rounded-2xl bg-[#F5F5F5] px-5 py-[22px]">
+            <p className="text-[13px] font-bold text-[#007A14]">실제 43일 위탁 현장의 주차별 매출</p>
+            <p className="text-[20px] font-black leading-[1.45]">
               처음 2주는 0원이었습니다.
               <br />
-              <span className="text-[#009519]">3주차 한 주에 5,434만 원.</span>
-            </h2>
-            <p className="text-[15px] leading-[1.65] text-[#555]">
-              첫 2주는 매출을 쫓지 않습니다. 상담 동선, 가격표, 프리세일 판을 다시 짜는 데 씁니다. 판이 바뀐 뒤부터 숫자가 움직입니다.
+              <span className="text-[#007A14]">3주차 한 주에 5,434만 원.</span>
             </p>
-          </div>
-          <div className="rounded-2xl bg-white p-5">
-            <div className="flex h-[180px] items-end gap-2" role="img" aria-label="1~7주차 매출: 0원, 0원, 5,434만, 1,872만, 872만, 1,652만, 1,845만 원">
+            <div className="flex h-[150px] items-end gap-2 pt-2" role="img" aria-label="1~7주차 매출: 0원, 0원, 5,434만, 1,872만, 872만, 1,652만, 1,845만 원">
               {WEEKS.map((w, i) => (
-                <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                  <span className={`text-[10px] font-bold tabular-nums ${i === 2 ? "text-[#007A14]" : "text-[#888]"}`}>{w ? w.toLocaleString() : "0"}</span>
-                  <div className={`w-full rounded-t-md ${i === 2 ? "bg-[#009519]" : w ? "bg-[#9FD8AA]" : "bg-[#E5E5E5]"}`} style={{ height: w ? `${(w / maxWeek) * 140}px` : "4px" }} />
+                <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                  <span className={`text-[10px] tabular-nums ${i === 2 ? "font-black text-[#007A14]" : "font-bold text-[#777]"}`}>{w ? w.toLocaleString() : "0"}</span>
+                  <span className={`w-full rounded-t ${i === 2 ? "bg-[#009519]" : w ? "bg-[#9FD8AA]" : "bg-[#DADADA]"}`} style={{ height: w ? `${(w / maxWeek) * 118}px` : "4px" }} />
                 </div>
               ))}
             </div>
-            <div className="mt-2 flex gap-2 border-t border-[#EEE] pt-2">
+            <div className="flex gap-2 border-t border-[#E2E2E2] pt-1.5">
               {WEEKS.map((_, i) => (
                 <span key={i} className="flex-1 text-center text-[11px] font-bold text-[#666]">
                   {i + 1}주
                 </span>
               ))}
             </div>
-            <p className="mt-3 text-right text-[11px] text-[#888]">단위: 만 원 · 필라테스 43일 위탁 마감 보고 기준</p>
+            <p className="text-[14px] leading-[1.6] text-[#555]">
+              첫 2주는 매출을 쫓지 않고 판을 다시 짭니다. 판이 바뀐 뒤부터 숫자가 움직입니다. <span className="text-[#777]">(단위: 만 원)</span>
+            </p>
           </div>
+          <a
+            href="#apply"
+            onClick={goApply("process")}
+            className="flex min-h-[58px] items-center justify-center rounded-[14px] bg-[#111111] text-[18px] font-black text-white transition-colors hover:bg-black"
+          >
+            우리 센터도 진단받기 →
+          </a>
         </section>
 
-        {/* 6. 진행 방식 */}
-        <section className="flex flex-col gap-7 px-6 py-14">
-          <div className="flex flex-col gap-3">
-            <p className="text-sm font-bold tracking-[0.04em] text-[#007A14]">위탁운영은 이렇게 진행됩니다</p>
-            <h2 className="text-[26px] font-black leading-[1.35] tracking-[-0.02em]">
-              현장에 직접 들어가서,
+        {/* 5. 결과: 매출 마감 보고 + 대표님 후기 (하나의 자동 슬라이드) */}
+        <section className="flex flex-col gap-[22px] bg-[#F5F5F5] py-14">
+          <div className="flex flex-col gap-2.5 px-6">
+            <p className={eyebrow}>대표님 단톡방에 그대로 올라간 기록</p>
+            <h2 className={h2}>
+              매주 올린 매출 보고와
               <br />
-              1개월~45일 동안 함께 잡습니다
+              대표님이 보내주신 이야기
             </h2>
+            <p className="text-[13px] text-[#666]">자동으로 넘어갑니다 · 옆으로 밀어서 보셔도 됩니다</p>
           </div>
-          <div className="relative flex flex-col gap-3">
-            {STEPS.map((s, i) => {
-              const last = i === STEPS.length - 1;
-              return (
-                <div key={s.t} className={`flex gap-4 rounded-2xl p-5 ${last ? "bg-[#009519]" : "bg-[#F5F5F5]"}`}>
-                  <span className={`w-[58px] flex-none pt-0.5 text-[13px] font-black leading-[1.5] ${last ? "text-white" : "text-[#007A14]"}`}>{s.k}</span>
-                  <div className="flex min-w-0 flex-col gap-1.5">
-                    <h3 className={`text-lg font-bold leading-[1.4] ${last ? "text-white" : ""}`}>{s.t}</h3>
-                    <p className={`text-[15px] leading-[1.6] ${last ? "text-white" : "text-[#666666]"}`}>{s.d}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <Cta loc="steps" />
-        </section>
-
-        {/* 7. 실적 숫자 */}
-        <section className="bg-[#111111] px-6 py-14">
-          <p className="text-sm font-bold tracking-[0.04em] text-[#2FBF5F]">더그로우 위탁운영 실적</p>
-          <h2 className="mt-3 text-[26px] font-black leading-[1.4] tracking-[-0.02em] text-white">한두 번 해본 일이 아닙니다</h2>
-          <div className="mt-8 grid grid-cols-3 gap-3">
-            {NUMBERS.map((n) => (
-              <div key={n.l} className="border-t-2 border-[#009519] pt-4">
-                <p className="text-[30px] font-black leading-none tracking-[-0.02em] text-white">{n.v}</p>
-                <p className="mt-2 text-[13px] font-bold leading-snug text-[#BDBDBD]">{n.l}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 text-[12px] text-[#888]">* 더그로우 누적 운영·위탁 실적 기준</p>
-        </section>
-
-        {/* 8. 카톡 후기 */}
-        <section className="flex flex-col gap-5 bg-[#F5F5F5] py-14">
-          <div className="flex flex-col gap-3 px-6">
-            <p className="text-sm font-bold tracking-[0.04em] text-[#007A14]">대표님 후기</p>
-            <h2 className="text-[26px] font-black leading-[1.35] tracking-[-0.02em]">
-              대표님들이 직접
-              <br />
-              보내주신 이야기
-            </h2>
-            <p className="text-sm text-[#666]">자동으로 넘어갑니다 · 옆으로 밀어서 보셔도 됩니다</p>
-          </div>
-          <AutoSlider label="위탁운영 대표님 카카오톡 후기">
-            {REVIEWS.map((r, i) => (
-              <div key={r.src} className="w-[72%] flex-none snap-center overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white">
-                <Image src={r.src} alt={`위탁운영 대표님 카카오톡 후기 ${i + 1}`} width={r.w} height={r.h} sizes="340px" className="h-auto w-full" />
+          <AutoSlider label="위탁 현장 매출 보고와 대표님 후기" interval={4000} paused={openCount > 0}>
+            {RESULTS.map((s) => (
+              <div key={s.src} className="w-[78%] max-w-[320px] flex-none snap-center">
+                <ResultCard s={s} onToggle={(o) => setOpenCount((n) => n + (o ? 1 : -1))} />
               </div>
             ))}
           </AutoSlider>
+          <p className="px-6 text-[12px] text-[#888]">* 매장명은 가렸습니다. 결과는 매장 상황에 따라 다를 수 있습니다.</p>
         </section>
 
-        {/* 9. FAQ */}
-        <section className="flex flex-col gap-5 px-6 py-14">
-          <h2 className="text-[24px] font-black leading-[1.4] tracking-[-0.02em]">자주 묻는 질문</h2>
-          <div className="flex flex-col divide-y divide-[#EEE] border-y border-[#EEE]">
-            {FAQ.map((f) => (
-              <details key={f.q} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[16px] font-bold leading-[1.5] [&::-webkit-details-marker]:hidden">
+        {/* 6. 영상 후기 */}
+        <section className="flex flex-col gap-[22px] bg-[#111111] py-14">
+          <div className="flex flex-col gap-2.5 px-6">
+            <p className="text-sm font-bold text-[#2FBF5F]">맡겨본 대표님의 이야기</p>
+            <h2 className="text-[25px] font-black leading-[1.45] tracking-[-0.02em] text-white">
+              “저도 처음엔 남에게
+              <br />
+              맡기는 게 제일 불안했습니다”
+            </h2>
+            <p className="text-[13px] text-[#9A9A9A]">자동으로 넘어갑니다 · 눌러서 재생하세요</p>
+          </div>
+          <VideoRow />
+        </section>
+
+        {/* 7. 자주 묻는 질문 */}
+        <section className="flex flex-col gap-[18px] px-6 py-14">
+          <h2 className="text-[24px] font-black tracking-[-0.02em]">신청 전에 가장 많이 묻는 것</h2>
+          <div className="flex flex-col divide-y divide-[#EAEAEA] border-y border-[#EAEAEA]">
+            {FAQ.map((f, i) => (
+              <details key={f.q} className="group py-[18px]" open={i === 0}>
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-base font-black leading-[1.5] [&::-webkit-details-marker]:hidden">
                   <span>Q. {f.q}</span>
                   <span className="mt-0.5 flex-none text-xl leading-none text-[#009519] transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-3 text-[15px] leading-[1.7] text-[#555]">{f.a}</p>
+                <p className="mt-2 text-[15px] leading-[1.65] text-[#555]">{f.a}</p>
               </details>
             ))}
           </div>
         </section>
 
-        {/* 10. 신청 */}
-        <section id="apply" ref={applyRef} className="flex scroll-mt-20 flex-col gap-7 bg-[#111111] px-6 pb-10 pt-14">
-          <div className="flex flex-col gap-3">
-            <p className="text-[21px] font-black leading-[1.5] text-[#2FBF5F]">지금 이 시기, 함께 넘기겠습니다.</p>
-            <h2 className="text-[27px] font-black leading-[1.35] tracking-[-0.02em] text-white">
+        {/* 8. 신청 */}
+        <section id="apply" ref={applyRef} className="flex scroll-mt-20 flex-col gap-6 bg-[#111111] px-6 pb-9 pt-14">
+          <div className="flex flex-col gap-2.5">
+            <p className="text-[20px] font-black text-[#2FBF5F]">지금 이 시기, 함께 넘기겠습니다.</p>
+            <h2 className="text-[27px] font-black leading-[1.38] tracking-[-0.02em] text-white">
               먼저 무료 방문 진단으로
               <br />
               점검받아 보세요
@@ -858,7 +809,7 @@ export default function Outsourcing3() {
             <p className="text-[15px] leading-[1.6] text-[#BDBDBD]">진단만 받아보셔도 됩니다. 진행 여부는 결과를 보고 결정하세요.</p>
           </div>
           <ApplyForm />
-          <p className="text-center text-[13px] leading-[1.6] text-[#9A9A9A]">체육시설업 전문 더그로우컴퍼니 · 1551-4476</p>
+          <p className="text-center text-[13px] text-[#9A9A9A]">체육시설업 전문 더그로우컴퍼니 · 1551-4476</p>
         </section>
       </div>
 
