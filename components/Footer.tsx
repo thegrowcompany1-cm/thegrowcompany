@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import AdLandingHide from "@/components/AdLandingHide";
 
 export default function Footer() {
   return (
@@ -22,6 +23,7 @@ export default function Footer() {
               창업부터 운영, 위탁, 교육까지<br />
               전문 멘토가 함께합니다.
             </p>
+            <AdLandingHide>
             <div className="flex gap-3 mt-5">
               <a
                 href="https://www.instagram.com/thegrow.company/"
@@ -46,9 +48,11 @@ export default function Footer() {
                 </svg>
               </a>
             </div>
+            </AdLandingHide>
           </div>
 
-          {/* Quick Links */}
+          {/* Quick Links — 광고 랜딩에서는 숨김 */}
+          <AdLandingHide>
           <div>
             <h4 className="text-sm font-bold text-white mb-4 uppercase tracking-wider">서비스</h4>
             <ul className="space-y-2.5">
@@ -72,6 +76,7 @@ export default function Footer() {
               })}
             </ul>
           </div>
+          </AdLandingHide>
 
           {/* Contact Info */}
           <div>

@@ -35,7 +35,7 @@ const SALES = [
     src: "/wt/lp3/sales-2.jpg",
     w: 1080,
     h: 1822,
-    tag: "역삼점 · 47일 위탁",
+    tag: "47일 위탁 현장",
     big: "1억 101만 원",
     sub: "신규 64건 · 재등록 25건",
   },
@@ -656,8 +656,8 @@ export default function Outsourcing3() {
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#009519]/25 blur-3xl" />
           <p className="relative text-sm font-bold tracking-[0.04em] text-[#2FBF5F]">헬스장 · 필라테스 위탁운영</p>
           <p className="relative mt-6 text-[15px] font-bold text-[#BDBDBD]">매출이 멈춰 있던 필라테스 센터, 위탁 43일 마감 보고</p>
-          <p className="relative mt-2 text-[46px] font-black leading-[1.1] tracking-[-0.03em] text-white">
-            누적 <span className="text-[#2FBF5F]">1억 1,675만</span> 원
+          <p className="relative mt-2 text-[38px] font-black leading-[1.15] tracking-[-0.03em] text-white min-[400px]:text-[42px]">
+            누적 <span className="whitespace-nowrap"><span className="text-[#2FBF5F]">1억 1,675만</span> 원</span>
           </p>
           <h1 className="relative mt-6 text-[26px] font-black leading-[1.4] tracking-[-0.02em] text-white">
             매출이 안 나오는 지금,
