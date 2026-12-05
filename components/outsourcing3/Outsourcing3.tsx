@@ -4,7 +4,7 @@
 // 매장 위탁운영 간단 랜딩(C안) — 메타 광고 전용 /consulting/outsourcing3
 //  · 원본 아티팩트: 「위탁운영 간단 랜딩 (무료 방문 진단)」 — 남색·주황 → 사이트 초록으로 옮김
 //  · 구성: 히어로 → 고민 3가지 → 진행 4단계 → 매출 사진 → 카톡 후기 → 신청(이름·연락처)
-//  · 폼: outsourcing2 와 같은 Apps Script·토큰·필드(이름/연락처 3칸·확인 3칸·route). source 만 "위탁상담3"
+//  · 폼: outsourcing2 와 같은 Apps Script·토큰·필드(이름/연락처 3칸·확인 3칸·route)·source "위탁상담2". 랜딩 구분은 route 의 "랜딩: v3"
 //  · 메타 픽셀: lib/metaPixel.ts PIXEL_MAP 의 "/consulting/outsourcing3"(매장 위탁 픽셀) + 성공 시 Lead
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -14,7 +14,7 @@ import Image from "next/image";
 
 const FORM_ACTION =
   "https://script.google.com/macros/s/AKfycbyTIVLMDS-DQjOZ1fIP9DbzJ2NONxyn6mdjEik1_ZG31XB9TVO0Y5_odvFwO1M0AcJ21Q/exec";
-const FORM_SOURCE = "위탁상담3";
+const FORM_SOURCE = "위탁상담2"; // 시트 "위탁상담2" 탭에 함께 쌓는다. 랜딩 구분은 route(신청경로)의 "랜딩: v3"
 const FORM_TOKEN = "grow2026secure";
 const VARIANT = "v3";
 const IFRAME = "wt3_hidden_iframe";
