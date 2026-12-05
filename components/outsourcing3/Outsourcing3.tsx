@@ -154,6 +154,7 @@ function ApplyForm() {
   const doneRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [phone, setPhone] = useState("");
+  const [phoneCheck, setPhoneCheck] = useState("");
   const [type, setType] = useState("");
   const [concern, setConcern] = useState("");
   const [routeDetected, setRouteDetected] = useState(true);
@@ -226,11 +227,12 @@ function ApplyForm() {
     };
     if (!val("name")) return fail("이름을 입력해주세요.");
     if (!/^01[016789][0-9]{7,8}$/.test(digits)) return fail("연락처를 올바르게 입력해주세요. (예: 010-0000-0000)");
+    if (phoneCheck.replace(/[^0-9]/g, "") !== digits) return fail("연락처 확인이 일치하지 않습니다. 같은 번호를 한 번 더 입력해주세요.");
     if (!type) return fail("운영 종목을 선택해주세요.");
     if (type === "기타" && !etc) return fail("기타 종목을 입력해주세요.");
     if (!(form.querySelector("#wt3-consent") as HTMLInputElement | null)?.checked) return fail("개인정보 수집·이용에 동의해주세요.");
 
-    // 기존 시트 열 호환: 번호 3칸 + 확인 3칸(같은 값), 기타 종목 최종값
+    // 기존 시트 열 호환: 번호 3칸 + 확인 3칸(두 번째 입력값 — 위에서 일치 확인), 기타 종목 최종값
     const p1 = digits.slice(0, 3);
     const p2 = digits.length === 11 ? digits.slice(3, 7) : digits.slice(3, 6);
     const p3 = digits.length === 11 ? digits.slice(7) : digits.slice(6);
@@ -296,6 +298,28 @@ function ApplyForm() {
               onChange={(e) => setPhone(fmtPhone(e.target.value))}
               className={inputCls}
             />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="wt3-phone2" className="text-sm font-bold">
+              연락처 확인 <span className="text-[#D14343]">*</span>
+            </label>
+            <input
+              id="wt3-phone2"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="같은 번호를 한 번 더 입력해주세요"
+              maxLength={13}
+              value={phoneCheck}
+              onChange={(e) => setPhoneCheck(fmtPhone(e.target.value))}
+              onPaste={(e) => e.preventDefault()}
+              className={`${inputCls} ${phoneCheck.length >= 12 && phoneCheck !== phone ? "border-[#D14343]" : ""}`}
+            />
+            {phoneCheck.length >= 12 && phoneCheck !== phone ? (
+              <p className="text-[13px] font-bold text-[#D14343]">위 연락처와 일치하지 않습니다.</p>
+            ) : phoneCheck.length >= 12 && phoneCheck === phone ? (
+              <p className="text-[13px] font-bold text-[#007A14]">연락처가 일치합니다.</p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-2">
             <span className="text-sm font-bold">
