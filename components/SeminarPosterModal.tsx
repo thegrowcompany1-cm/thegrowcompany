@@ -52,6 +52,8 @@ const EXCLUDE_PREFIX = [
   // 창업 광고 전용 랜딩 (구 /lp/startup, /lp/startup-guide)
   "/consulting/startup2",
   "/consulting/startup3",
+  // 매장 위탁 간단 광고 랜딩 — 신청 폼 하나에 집중
+  "/consulting/outsourcing3",
 ];
 
 const isExcluded = (path: string) =>
