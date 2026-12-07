@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // sales-ops2 는 1기(11/21 서울) 내용이 본문에 박혀 있다 — 2기 결제를 연 동안 잘못 결제되지 않게 본 페이지로 보낸다(임시, 쿼리 유지)
+        source: "/edu/sales-ops2",
+        destination: "/edu/sales-ops",
+        permanent: false,
+      },
+      {
         source: "/consulting/startup/interior",
         destination: "https://www.growinterior.co.kr/",
         permanent: true,

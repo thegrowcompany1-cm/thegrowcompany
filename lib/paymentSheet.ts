@@ -35,6 +35,10 @@ export type PaymentSheetRow = {
   role?: string;
   /** 신청 페이지 구분값 — 해당 없는 상품은 빈 값 */
   landing?: string;
+  /** 인원 수 (단체 신청) — 1 이면 1 */
+  qty?: number;
+  /** 신청자 외 참석자 "이름 010-0000-0000 / 이름 …" — 없으면 빈 값 */
+  attendees?: string;
 };
 
 /**
@@ -61,6 +65,10 @@ export async function sendPaymentToSheet(p: PaymentSheetRow): Promise<boolean> {
     센터명: p.center ?? "",
     역할: p.role ?? "",
     랜딩: p.landing ?? "",
+    수량: p.qty ?? 1,
+    참석자: p.attendees ?? "",
+    // 시트 Apps Script 가 수량·참석자 열을 아직 모르면 버려지므로, 비어 있는 센터명 열에도 함께 남긴다
+    ...(!p.center && (p.qty ?? 1) > 1 ? { 센터명: `[${p.qty}명] ${p.attendees ?? ""}`.trim() } : {}),
   };
 
   // 전송 내용 확인용 로그 — 개인정보(이름·연락처·이메일)는 남기지 않는다

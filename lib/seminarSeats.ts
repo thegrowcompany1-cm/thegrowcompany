@@ -18,7 +18,8 @@ type Tx = { transactionKey?: string; paymentKey?: string; orderId?: string; stat
 
 export type SeatInfo = { capacity: number; taken: number; remaining: number; paidKeys: Set<string> };
 
-const ORDER_RE = new RegExp(`^TGC-(?:${SO_PRODUCT_NORMAL}|${SO_PRODUCT_STORY})-\\d{13,}$`);
+// 단체 신청은 슬러그 뒤에 "-x<인원>" 이 붙는다 (lib/products.ts buildOrderId) — 한 결제가 인원 수만큼 자리를 쓴다
+const ORDER_RE = new RegExp(`^TGC-(?:${SO_PRODUCT_NORMAL}|${SO_PRODUCT_STORY})(?:-x([2-9]))?-\\d{13,}$`);
 const nowKst = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 19);
 
 let cache: { at: number; info: SeatInfo } | null = null;
@@ -29,7 +30,7 @@ export async function fetchSeminarSeats(): Promise<SeatInfo | null> {
   if (!secret || soIsPending(SO_CAPACITY)) return null;
   try {
     const auth = `Basic ${Buffer.from(`${secret}:`).toString("base64")}`;
-    const paid = new Map<string, { done: boolean; canceled: boolean }>();
+    const paid = new Map<string, { done: boolean; canceled: boolean; qty: number }>();
     let after: string | null = null;
     for (let i = 0; i < MAX_PAGES; i++) {
       const url = new URL(TOSS_TRANSACTIONS_URL);
@@ -42,8 +43,9 @@ export async function fetchSeminarSeats(): Promise<SeatInfo | null> {
       const rows = (await res.json()) as Tx[];
       if (!Array.isArray(rows)) return null;
       for (const t of rows) {
-        if (!t.paymentKey || !t.orderId || !ORDER_RE.test(t.orderId)) continue;
-        const cur = paid.get(t.paymentKey) ?? { done: false, canceled: false };
+        const om = t.orderId ? ORDER_RE.exec(t.orderId) : null;
+        if (!t.paymentKey || !om) continue;
+        const cur = paid.get(t.paymentKey) ?? { done: false, canceled: false, qty: om[1] ? Number(om[1]) : 1 };
         if (t.status === "DONE") cur.done = true;
         if (t.status === "CANCELED") cur.canceled = true;
         paid.set(t.paymentKey, cur);
@@ -52,8 +54,9 @@ export async function fetchSeminarSeats(): Promise<SeatInfo | null> {
       after = rows[rows.length - 1].transactionKey ?? null;
       if (!after) break;
     }
-    const paidKeys = new Set([...paid].filter(([, p]) => p.done && !p.canceled).map(([k]) => k));
-    const taken = paidKeys.size;
+    const live = [...paid].filter(([, p]) => p.done && !p.canceled);
+    const paidKeys = new Set(live.map(([k]) => k));
+    const taken = live.reduce((n, [, p]) => n + p.qty, 0);
     return { capacity: SO_CAPACITY, taken, remaining: Math.max(0, SO_CAPACITY - taken), paidKeys };
   } catch {
     return null;
@@ -75,12 +78,12 @@ export async function getSeminarSeatsCached(): Promise<SeatInfo | null> {
  *  · 마감 시각(SO_DEADLINE_MS)이 지났으면 "closed".
  *  · 잔여석이 0 이하면 "soldout". 잔여석을 못 가져오면 매진으로 막지 않는다(가짜 매진 방지).
  */
-export async function seminarClosedReason(slug: string, paymentKey: string): Promise<"closed" | "soldout" | null> {
+export async function seminarClosedReason(slug: string, paymentKey: string, qty = 1): Promise<"closed" | "soldout" | null> {
   if (slug !== SO_PRODUCT_NORMAL && slug !== SO_PRODUCT_STORY) return null;
   const deadlinePassed = SO_ENDED || Date.now() >= SO_DEADLINE_MS;
   const seats = await fetchSeminarSeats();
   if (seats?.paidKeys.has(paymentKey)) return null;
   if (deadlinePassed) return "closed";
-  if (seats && seats.remaining <= 0) return "soldout";
+  if (seats && seats.remaining < qty) return "soldout";
   return null;
 }

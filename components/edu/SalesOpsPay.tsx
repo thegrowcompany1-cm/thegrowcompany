@@ -17,6 +17,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  SO_MAX_QTY,
   SO_PRICE_NORMAL,
   SO_PRICE_STORY,
   SO_PRODUCT_NORMAL,
@@ -84,11 +85,23 @@ const SOP_RAW = `
 .sop-closed{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#fdecea;border:1px solid #f3b8b1;color:#b3261e;font-size:15px;font-weight:800;text-align:center}
 .sop-pay:disabled{background:#CFCFCF;color:#fff;cursor:not-allowed;opacity:1}
 .sop-err{margin:12px 0 0;font-size:13.5px;font-weight:700;line-height:1.5;color:var(--sop-hot);text-align:center}
+.sop-qty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid #d6d6d6;border-radius:12px;background:var(--sop-soft)}
+.sop-qty-t{margin:0;font-size:15px;font-weight:800}
+.sop-qty-t small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--sop-muted)}
+.sop-step{display:flex;align-items:center;gap:6px}
+.sop-step button{width:44px;height:44px;border:1px solid #cfcfcf;border-radius:10px;background:#fff;font:inherit;font-size:22px;font-weight:800;line-height:1;color:var(--sop-ink);cursor:pointer}
+.sop-step button:disabled{opacity:.35;cursor:not-allowed}
+.sop-step output{min-width:56px;text-align:center;font-size:18px;font-weight:900}
+.sop-att{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding:14px 16px;border:1px dashed #cfcfcf;border-radius:12px}
+.sop-att-h{grid-column:1/-1;margin:0;font-size:13.5px;font-weight:800;color:var(--sop-acc-dark)}
+.sop-total{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--sop-muted)}
+.sop-total b{color:var(--sop-ink);font-weight:900}
 .sop-refund{margin:16px 0 0;font-size:12.5px;line-height:1.6;color:var(--sop-muted);text-align:center}
 @media(max-width:760px){
   .sop{margin-top:28px}
   .sop-box{padding:22px 18px}
   .sop-grid{grid-template-columns:minmax(0,1fr)}
+  .sop-att{grid-template-columns:minmax(0,1fr)}
   .sop-cards{grid-template-columns:minmax(0,1fr)}
   .sop-card{padding:24px 18px 20px}
   .sop-price{font-size:28px}
@@ -118,6 +131,16 @@ export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, pre
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [role, setRole] = useState("");
+  // 신청 인원 — 2명 이상이면 신청자 외 참석자의 이름·연락처를 받는다 (금액 = 단가 × 인원)
+  const [qty, setQty] = useState(1);
+  const [attendees, setAttendees] = useState<{ name: string; phone: string }[]>([]);
+  const changeQty = (n: number) => {
+    const next = Math.min(Math.max(1, n), SO_MAX_QTY);
+    setQty(next);
+    setAttendees((prev) => Array.from({ length: next - 1 }, (_, i) => prev[i] ?? { name: "", phone: "" }));
+  };
+  const setAtt = (i: number, key: "name" | "phone", v: string) =>
+    setAttendees((prev) => prev.map((a, j) => (j === i ? { ...a, [key]: key === "phone" ? formatPhone(v) : v } : a)));
   // presetRole.n 이 바뀔 때마다 한 번 맞춘다 (렌더 중 상태 맞춤 — 이펙트로 하면 한 박자 늦게 깜빡인다)
   const [appliedPresetN, setAppliedPresetN] = useState(0);
   if (presetRole && presetRole.n !== appliedPresetN) {
@@ -237,6 +260,12 @@ export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, pre
       return "휴대폰 번호를 정확히 입력해주세요.";
     }
     if (!role) return "역할을 선택해주세요.";
+    for (let i = 0; i < attendees.length; i++) {
+      const a = attendees[i];
+      if (a.name.trim().length < 2) return `참석자 ${i + 2}의 이름을 2자 이상 입력해주세요.`;
+      const d = a.phone.replace(/\D/g, "");
+      if (d.length < 10 || d.length > 11) return `참석자 ${i + 2}의 휴대폰 번호를 정확히 입력해주세요.`;
+    }
     return null;
   };
 
@@ -257,6 +286,9 @@ export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, pre
       role,
       // 인스타 아이디는 더 이상 받지 않는다 (결제 후 스토리 업로드 방식). 시트의 인스타ID 열은 빈 값이 된다
       instagram: "",
+      ...(qty > 1
+        ? { qty, attendees: attendees.map((a) => ({ name: a.name.trim(), phone: formatPhone(a.phone.replace(/\D/g, "")) })) }
+        : {}),
     });
     router.push(`/checkout?product=${slug}`);
   };
@@ -329,6 +361,58 @@ export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, pre
               </label>
             ))}
           </fieldset>
+          <div className="sop-field is-wide">
+            <div className="sop-qty">
+              <p className="sop-qty-t">
+                신청 인원
+                <small>함께 오시면 인원을 늘리고 참석자 정보를 입력해주세요 (최대 {SO_MAX_QTY}명)</small>
+              </p>
+              <div className="sop-step">
+                <button type="button" aria-label="인원 줄이기" onClick={() => changeQty(qty - 1)} disabled={qty <= 1}>
+                  −
+                </button>
+                <output aria-live="polite">{qty}명</output>
+                <button type="button" aria-label="인원 늘리기" onClick={() => changeQty(qty + 1)} disabled={qty >= SO_MAX_QTY}>
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+          {attendees.map((a, i) => (
+            <div className="sop-att" key={i}>
+              <p className="sop-att-h">참석자 {i + 2}</p>
+              <div className="sop-field">
+                <label className="sop-label" htmlFor={`sop-att-name-${i}`}>
+                  이름<span className="sop-req">*</span>
+                </label>
+                <input
+                  id={`sop-att-name-${i}`}
+                  className="sop-input"
+                  type="text"
+                  value={a.name}
+                  onChange={(e) => setAtt(i, "name", e.target.value)}
+                  placeholder="참석자 이름"
+                  autoComplete="off"
+                />
+              </div>
+              <div className="sop-field">
+                <label className="sop-label" htmlFor={`sop-att-phone-${i}`}>
+                  휴대폰 번호<span className="sop-req">*</span>
+                </label>
+                <input
+                  id={`sop-att-phone-${i}`}
+                  className="sop-input"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={13}
+                  value={a.phone}
+                  onChange={(e) => setAtt(i, "phone", e.target.value)}
+                  placeholder="010-0000-0000"
+                  autoComplete="off"
+                />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -390,8 +474,13 @@ export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, pre
           </div>
 
           <div className="sop-spacer" />
+          {qty > 1 && (
+            <p className="sop-total">
+              {won(SO_PRICE_STORY)} × {qty}명 = <b>{won(SO_PRICE_STORY * qty)}</b>
+            </p>
+          )}
           <button type="button" className="sop-pay" onClick={() => go("story")}>
-            스토리 인증가로 신청하기
+            {qty > 1 ? `스토리 인증가로 ${qty}명 신청하기` : "스토리 인증가로 신청하기"}
           </button>
           {error?.card === "story" && <p className="sop-err">{error.msg}</p>}
         </div>
@@ -406,8 +495,13 @@ export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, pre
           </p>
           <p className="sop-cond">조건 없이 바로 결제할 수 있습니다</p>
           <div className="sop-spacer" />
+          {qty > 1 && (
+            <p className="sop-total">
+              {won(SO_PRICE_NORMAL)} × {qty}명 = <b>{won(SO_PRICE_NORMAL * qty)}</b>
+            </p>
+          )}
           <button type="button" className="sop-pay is-dark" onClick={() => go("normal")}>
-            정상가로 신청하기
+            {qty > 1 ? `정상가로 ${qty}명 신청하기` : "정상가로 신청하기"}
           </button>
           {error?.card === "normal" && <p className="sop-err">{error.msg}</p>}
         </div>

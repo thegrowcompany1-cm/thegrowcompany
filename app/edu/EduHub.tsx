@@ -39,7 +39,7 @@ const COURSES: {
   {
     // 2기(부산 1/23) 오픈 전(lib/salesOps.ts SO_ENDED) — 일정은 날짜로 두고 카드는 해당 페이지의 오픈 알림(#notify)으로 연결한다.
     // 카드 이미지는 메인 화면(components/ServiceCategoryGrid.tsx)의 그로우 에듀 카드와 같은 포스터·같은 자르기 위치를 쓴다. 교체할 때는 두 곳을 함께 바꾼다.
-    href: "/edu/sales-ops#notify",
+    href: "/edu/sales-ops",
     img: "/edu/sales-ops/poster.jpg",
     alt: "피트니스 성장 마스터키 세미나 포스터",
     imgPos: "50% 0%",

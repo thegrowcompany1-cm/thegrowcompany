@@ -52,16 +52,35 @@ const sanitizeSlug = (slug: string) =>
     .replace(/[^a-z0-9-]/g, "")
     .slice(0, SLUG_MAX);
 
-export function buildOrderId(slug: string): string {
+export function buildOrderId(slug: string, qty = 1): string {
   const rand = Math.floor(1000 + Math.random() * 9000);
-  return `${ORDER_ID_PREFIX}-${sanitizeSlug(slug)}-${Date.now()}${rand}`;
+  // 수량이 2 이상이면 "-x<수량>" 을 슬러그 뒤에 심는다 (1명은 기존 형식 그대로 — 다른 상품과 호환)
+  const q = Number.isInteger(qty) && qty >= 2 && qty <= 9 ? `-x${qty}` : "";
+  return `${ORDER_ID_PREFIX}-${sanitizeSlug(slug)}${q}-${Date.now()}${rand}`;
 }
 
 /** 주문번호에서 상품 슬러그를 되꺼낸다. 형식이 아니면 null */
 export function parseOrderIdSlug(orderId: string): string | null {
-  const m = /^TGC-([a-z0-9-]+)-\d{13,}$/.exec(orderId);
+  const m = /^TGC-([a-z0-9-]+?)(?:-x[2-9])?-\d{13,}$/.exec(orderId);
   return m ? m[1] : null;
 }
+
+/** 주문번호에 심긴 수량 (없으면 1) */
+export function parseOrderIdQty(orderId: string): number {
+  const m = /^TGC-[a-z0-9-]+?-x([2-9])-\d{13,}$/.exec(orderId);
+  return m ? Number(m[1]) : 1;
+}
+
+/** 함께 참석하는 사람 (신청자 본인 제외) */
+export type Attendee = { name: string; phone: string };
+
+const readAttendees = (v: unknown): Attendee[] =>
+  Array.isArray(v)
+    ? v
+        .map((a) => ({ name: String((a as Attendee)?.name ?? "").slice(0, 30), phone: String((a as Attendee)?.phone ?? "").slice(0, 20) }))
+        .filter((a) => a.name || a.phone)
+        .slice(0, 8)
+    : [];
 
 // ── 주문자 정보 임시 보관 ───────────────────────────────────────────────────
 // 결제창 → successUrl 리다이렉트 사이에 이름/연락처/이메일을 넘겨야 하는데,
@@ -78,6 +97,10 @@ export type CheckoutCustomer = {
   instagram?: string;
   /** 결제까지 이어진 신청 페이지 구분값 (예: "sales-ops3") */
   landing?: string;
+  /** 인원 수 (세미나 단체 신청) — 없으면 1 */
+  qty?: number;
+  /** 신청자 외 참석자 */
+  attendees?: Attendee[];
 };
 
 const customerKey = (orderId: string) => `tgc:checkout:${orderId}`;
@@ -106,6 +129,8 @@ export function readCheckoutCustomer(orderId: string): CheckoutCustomer | null {
       ...(v.role ? { role: String(v.role) } : {}),
       ...(v.instagram ? { instagram: String(v.instagram) } : {}),
       ...(v.landing ? { landing: String(v.landing) } : {}),
+      ...(Number(v.qty) >= 2 ? { qty: Number(v.qty) } : {}),
+      ...(readAttendees(v.attendees).length ? { attendees: readAttendees(v.attendees) } : {}),
     };
   } catch {
     return null;
@@ -136,6 +161,10 @@ export type CheckoutPrefill = {
   instagram: string;
   /** 신청 페이지가 남기는 랜딩 구분값 (없으면 비어 있다) */
   landing?: string;
+  /** 인원 수 (세미나 단체 신청) — 없으면 1 */
+  qty?: number;
+  /** 신청자 외 참석자 */
+  attendees?: Attendee[];
 };
 
 const prefillKey = (slug: string) => `tgc:checkout:prefill:${slug}`;
@@ -160,6 +189,8 @@ export function readCheckoutPrefill(slug: string): CheckoutPrefill | null {
       role: String(v.role ?? ""),
       instagram: String(v.instagram ?? ""),
       ...(v.landing ? { landing: String(v.landing) } : {}),
+      ...(Number(v.qty) >= 2 ? { qty: Number(v.qty) } : {}),
+      ...(readAttendees(v.attendees).length ? { attendees: readAttendees(v.attendees) } : {}),
     };
   } catch {
     return null;

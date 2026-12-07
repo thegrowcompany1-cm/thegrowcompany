@@ -33,6 +33,10 @@ type Payment = {
   customerEmail: string;
   /** 신청 페이지 구분값 (해당 없으면 빈 값) */
   landing?: string;
+  /** 인원 수 (단체 신청) */
+  qty?: number;
+  /** 신청자 외 참석자 "이름 연락처 / …" */
+  attendees?: string;
 };
 
 type Phase =
@@ -268,6 +272,12 @@ export default function CheckoutSuccess() {
             <b>상품명</b>
             <span>{payment.orderName}</span>
           </div>
+          {(payment.qty ?? 1) > 1 ? (
+            <div className="chk-info-row">
+              <b>인원</b>
+              <span>{payment.qty}명{payment.attendees ? ` (함께: ${payment.attendees})` : ""}</span>
+            </div>
+          ) : null}
           <div className="chk-info-row">
             <b>결제금액</b>
             <span>{formatKRW(payment.amount)}</span>

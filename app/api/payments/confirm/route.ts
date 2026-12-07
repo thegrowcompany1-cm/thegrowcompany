@@ -14,9 +14,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { NextResponse } from "next/server";
-import { fetchProductBySlug, parseOrderIdSlug } from "@/lib/products";
+import { fetchProductBySlug, parseOrderIdQty, parseOrderIdSlug } from "@/lib/products";
 import { sendPaymentToSheet } from "@/lib/paymentSheet";
-import { SO_PRODUCT_STORY, soResolveLanding } from "@/lib/salesOps";
+import { SO_MAX_QTY, SO_PRODUCT_NORMAL, SO_PRODUCT_STORY, soResolveLanding } from "@/lib/salesOps";
 import { seminarClosedReason } from "@/lib/seminarSeats";
 
 // Buffer(Basic 인증 헤더) 사용 — Node 런타임 고정
@@ -41,6 +41,8 @@ type ConfirmRequest = {
     instagram?: unknown;
     /** 신청 페이지 구분값 (예: "sales-ops3") */
     landing?: unknown;
+    /** 신청자 외 참석자 (단체 신청) */
+    attendees?: unknown;
   };
 };
 
@@ -103,9 +105,16 @@ export async function POST(request: Request) {
     return fail(400, "PRODUCT_NOT_FOUND", "상품 정보를 확인할 수 없습니다.");
   }
 
-  if (product.price !== amount) {
+  // 인원 수 — 주문번호에 심긴 값. 단체 신청은 세미나 상품만, 최대 SO_MAX_QTY 명
+  const qty = parseOrderIdQty(orderId);
+  const isSeminar = product.slug === SO_PRODUCT_NORMAL || product.slug === SO_PRODUCT_STORY;
+  if (qty > 1 && (!isSeminar || qty > SO_MAX_QTY)) {
+    return fail(400, "INVALID_QTY", "인원 수가 올바르지 않습니다.");
+  }
+
+  if (product.price * qty !== amount) {
     console.error(
-      `결제 금액 불일치 — orderId=${orderId} slug=${slug} 요청=${amount} 상품가격=${product.price}`,
+      `결제 금액 불일치 — orderId=${orderId} slug=${slug} 요청=${amount} 상품가격=${product.price} 인원=${qty}`,
     );
     return fail(
       400,
@@ -117,7 +126,7 @@ export async function POST(request: Request) {
   // ── 세미나 마감·매진 확인 ─────────────────────────────────────────────────
   // 화면에서 막아 두었지만 직접 결제 주소로 들어오는 경우를 위해 서버에서도 한 번 더 본다.
   // 승인(돈이 빠지는 단계) 전이라 거부해도 결제되지 않는다. 이미 결제 완료된 건·잔여석 조회 실패는 통과.
-  const closedReason = await seminarClosedReason(product.slug, paymentKey);
+  const closedReason = await seminarClosedReason(product.slug, paymentKey, qty);
   if (closedReason === "closed") {
     return fail(409, "SEMINAR_CLOSED", "신청이 마감되었습니다.");
   }
@@ -198,6 +207,18 @@ export async function POST(request: Request) {
     role: str(body.customer?.role, 30),
     // 어느 랜딩에서 왔는지 — sales-ops 상품은 값이 없으면 "sales-ops", 다른 상품은 빈 값
     landing: soResolveLanding(product.slug, str(body.customer?.landing, 40)),
+    qty,
+    // 신청자 외 참석자 — "이름 010-0000-0000 / …" 한 칸으로 (인원 - 1 명까지만)
+    attendees: Array.isArray(body.customer?.attendees)
+      ? (body.customer?.attendees as unknown[])
+          .slice(0, Math.max(0, qty - 1))
+          .map((a) => {
+            const o = (a ?? {}) as { name?: unknown; phone?: unknown };
+            return `${str(o.name, 30)} ${str(o.phone, 20)}`.trim();
+          })
+          .filter(Boolean)
+          .join(" / ")
+      : "",
   };
 
   // 결제내역 시트 기록 — 토스 승인 성공을 확인한 뒤에만 여기 도달한다.

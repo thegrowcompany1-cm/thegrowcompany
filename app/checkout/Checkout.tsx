@@ -32,7 +32,7 @@ import {
   type Product,
 } from "@/lib/products";
 import { EMAIL_RE, formatPhone } from "@/lib/authStyles";
-import { SO_ENDED, SO_PRODUCT_NORMAL, SO_PRODUCT_STORY, soResolveLanding } from "@/lib/salesOps";
+import { SO_ENDED, SO_MAX_QTY, SO_PRODUCT_NORMAL, SO_PRODUCT_STORY, soResolveLanding } from "@/lib/salesOps";
 
 export const CHK_STYLE = `
 .chk{min-height:100vh;background:#f6f5f2;color:#161616;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;letter-spacing:-0.01em;overflow-x:hidden}
@@ -97,6 +97,17 @@ export default function Checkout() {
   const widgetsRef = useRef<TossPaymentsWidgets | null>(null);
   const [widgetsReady, setWidgetsReady] = useState(false);
 
+  // 신청 페이지가 남긴 랜딩 구분값 (sales-ops 상품은 값이 없으면 "sales-ops", 다른 상품은 빈 값)
+  const landing = product ? soResolveLanding(product.slug, prefill?.landing) : "";
+
+  // 인원 수 — 세미나 상품만 신청 페이지에서 고른 인원을 쓴다(최대 SO_MAX_QTY). 다른 상품은 항상 1
+  const isSeminar = !!product && (product.slug === SO_PRODUCT_NORMAL || product.slug === SO_PRODUCT_STORY);
+  const qty = isSeminar ? Math.min(Math.max(1, Math.floor(prefill?.qty ?? 1)), SO_MAX_QTY) : 1;
+  const attendees = isSeminar && qty > 1 ? (prefill?.attendees ?? []).slice(0, qty - 1) : [];
+  const total = product ? product.price * qty : 0;
+  const orderName = product ? (qty > 1 ? `${product.name} (${qty}명)` : product.name) : "";
+
+
   useEffect(() => {
     let cancelled = false;
     if (!slug) {
@@ -147,7 +158,11 @@ export default function Checkout() {
         if (cancelled) return;
         const widgets = tossPayments.widgets({ customerKey: ANONYMOUS });
         widgetsRef.current = widgets;
-        await widgets.setAmount({ currency: "KRW", value: product.price });
+        // 인원 수는 결제 페이지에서 바뀌지 않는다 — 신청 페이지가 남긴 값을 여기서 직접 읽어 금액을 정한다(아래 total 과 같은 계산)
+        const pre = readCheckoutPrefill(product.slug);
+        const seminar = product.slug === SO_PRODUCT_NORMAL || product.slug === SO_PRODUCT_STORY;
+        const q = seminar ? Math.min(Math.max(1, Math.floor(pre?.qty ?? 1)), SO_MAX_QTY) : 1;
+        await widgets.setAmount({ currency: "KRW", value: product.price * q });
         if (cancelled) return;
         [paymentMethodWidget, agreementWidget] = await Promise.all([
           widgets.renderPaymentMethods({
@@ -193,9 +208,6 @@ export default function Checkout() {
       });
     }
   }, [product]);
-
-  // 신청 페이지가 남긴 랜딩 구분값 (sales-ops 상품은 값이 없으면 "sales-ops", 다른 상품은 빈 값)
-  const landing = product ? soResolveLanding(product.slug, prefill?.landing) : "";
 
   const handlePay = async () => {
     if (!product) return;
@@ -248,7 +260,7 @@ export default function Checkout() {
     if (typeof gtag === "function") {
       gtag("event", "begin_checkout", {
         item_name: product.name,
-        value: product.price,
+        value: total,
         currency: "KRW",
         ...(landing ? { landing } : {}),
       });
@@ -258,7 +270,7 @@ export default function Checkout() {
       window.__tgcFbTrack("AddPaymentInfo", {
         content_name: product.name,
         content_ids: [product.slug],
-        value: product.price,
+        value: total,
         currency: "KRW",
         ...(landing ? { landing } : {}),
       });
@@ -266,7 +278,7 @@ export default function Checkout() {
 
     // 주문번호에 상품 슬러그를 심어 둔다 — 승인 라우트가 이 값으로 원래 가격을
     // 조회해 금액을 검증한다.
-    const orderId = buildOrderId(product.slug);
+    const orderId = buildOrderId(product.slug, qty);
     // 주문자 정보는 URL 대신 sessionStorage 로 승인 단계까지 넘긴다.
     saveCheckoutCustomer(orderId, {
       name: trimmedName,
@@ -276,11 +288,12 @@ export default function Checkout() {
       ...(prefill?.role ? { role: prefill.role } : {}),
       ...(prefill?.instagram ? { instagram: prefill.instagram } : {}),
       ...(landing ? { landing } : {}),
+      ...(qty > 1 ? { qty, attendees } : {}),
     });
     try {
       await widgets.requestPayment({
         orderId,
-        orderName: product.name,
+        orderName,
         customerName: trimmedName,
         customerEmail: trimmedEmail,
         customerMobilePhone: phoneDigits,
@@ -301,7 +314,7 @@ export default function Checkout() {
       <div className="chk">
         <style dangerouslySetInnerHTML={{ __html: CHK_STYLE }} />
         <div className="chk-center">
-          <h1 className="chk-center-t">1기 세미나가 마감되어 결제할 수 없습니다</h1>
+          <h1 className="chk-center-t">세미나 신청이 마감되어 결제할 수 없습니다</h1>
           <p className="chk-center-p">
             다음 일정이 정해지면 오픈 알림으로 가장 먼저 안내드립니다.
           </p>
@@ -354,9 +367,9 @@ export default function Checkout() {
             <section className="chk-card">
               <h2 className="chk-card-t">주문 상품 정보</h2>
               <div className="chk-prod">
-                <p className="chk-prod-name">{product.name}</p>
+                <p className="chk-prod-name">{orderName}</p>
                 <p className="chk-prod-price">
-                  {formatKRW(product.price)}
+                  {formatKRW(total)}
                   <span className="chk-vat">(VAT포함)</span>
                 </p>
               </div>
@@ -409,6 +422,17 @@ export default function Checkout() {
                   autoComplete="email"
                 />
               </div>
+              {attendees.length > 0 && (
+                <div className="chk-field">
+                  <span className="chk-label">함께 참석하는 분 ({attendees.length}명)</span>
+                  {attendees.map((a, i) => (
+                    <div className="chk-row" key={i}>
+                      <span>{a.name}</span>
+                      <b>{a.phone}</b>
+                    </div>
+                  ))}
+                </div>
+              )}
               {prefill && (prefill.center || prefill.role || prefill.instagram) && (
                 <div className="chk-field">
                   <span className="chk-label">신청 정보</span>
@@ -443,9 +467,15 @@ export default function Checkout() {
                 <span>상품가격</span>
                 <b>{formatKRW(product.price)}</b>
               </div>
+              {qty > 1 && (
+                <div className="chk-row">
+                  <span>인원</span>
+                  <b>× {qty}명</b>
+                </div>
+              )}
               <div className="chk-total">
                 <span>총 주문금액</span>
-                <span className="chk-total-amt">{formatKRW(product.price)}</span>
+                <span className="chk-total-amt">{formatKRW(total)}</span>
               </div>
             </section>
 

@@ -25,7 +25,9 @@ export const SO_PRICE_STORY = 99000;
 export const SO_DEADLINE_ISO = "2027-01-23T13:00:00+09:00";
 export const SO_DEADLINE_MS = Date.parse(SO_DEADLINE_ISO);
 /** 잔여석 집계 시작 시각(KST) — 상품을 연 날. 이전 거래는 세지 않는다 */
-export const SO_SALES_FROM = "2026-10-15T00:00:00";
+export const SO_SALES_FROM = "2026-12-07T00:00:00"; // 2기 판매 시작일 — 1기 판매분은 세지 않는다
+/** 한 번에 결제할 수 있는 최대 인원 (단체 신청) — 금액 = 단가 × 인원 */
+export const SO_MAX_QTY = 5;
 /* ▲▲ 여기까지 ▲▲ */
 
 /**
@@ -34,7 +36,7 @@ export const SO_SALES_FROM = "2026-10-15T00:00:00";
  *  "다음 일정 오픈 알림"(components/edu/SalesOpsClosed.tsx → /api/edu-notify)을 받고,
  *  /checkout 은 sales-ops 상품 결제를 막는다. 다음 기수를 열 때 false 로 되돌리고 날짜 상수를 새로 채운다.
  */
-export const SO_ENDED = true;
+export const SO_ENDED = false; // 2기 결제 오픈 (2026-12-07)
 
 /** 신청 폼의 역할 선택값 중 대표·원장 — components/edu/SalesOpsPay.tsx 의 ROLES 와 같은 문자열이어야 한다 */
 export const SO_ROLE_OWNER = "대표 · 원장";
