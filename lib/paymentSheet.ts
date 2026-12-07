@@ -71,9 +71,9 @@ export async function sendPaymentToSheet(p: PaymentSheetRow): Promise<boolean> {
     ...(!p.center && (p.qty ?? 1) > 1 ? { 센터명: `[${p.qty}명] ${p.attendees ?? ""}`.trim() } : {}),
   };
 
-  // 전송 내용 확인용 로그 — 개인정보(이름·연락처·이메일)는 남기지 않는다
+  // 전송 내용 확인용 로그 — 개인정보(이름·연락처·이메일·참석자)는 남기지 않는다. 센터명은 원래 값만(단체 예비 기록은 참석자 정보라 찍지 않는다)
   console.log(
-    `결제내역 시트 전송 — orderId=${p.orderId} productSlug=${p.productSlug} amount=${p.amount} 인스타ID=${body.인스타ID || "(없음)"} 센터명=${body.센터명 || "(없음)"} 역할=${body.역할 || "(없음)"} 랜딩=${body.랜딩 || "(없음)"}`,
+    `결제내역 시트 전송 — orderId=${p.orderId} productSlug=${p.productSlug} amount=${p.amount} 인스타ID=${body.인스타ID || "(없음)"} 센터명=${p.center || "(없음)"} 역할=${body.역할 || "(없음)"} 랜딩=${body.랜딩 || "(없음)"} 수량=${p.qty ?? 1} 참석자=${p.attendees ? "(있음·로그 생략)" : "(없음)"}`,
   );
 
   const logFail = (reason: string) =>
