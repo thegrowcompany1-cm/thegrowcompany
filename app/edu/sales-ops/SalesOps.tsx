@@ -1529,7 +1529,7 @@ export default function SalesOps() {
       {/* ── 10. 신청 ── */}
       <section data-track-section="form" className="so-sec so-tint so-apply" id="so-apply">
         <div className="so-wrap">
-          <h2 className="so-h2 so-reveal">{SO_ENDED ? "1기 세미나 안내" : "세미나 신청 안내"}</h2>
+          <h2 className="so-h2 so-reveal">{SO_ENDED ? "2기 세미나 안내" : "세미나 신청 안내"}</h2>
           <table className="so-table so-reveal">
             <tbody>
               <tr>

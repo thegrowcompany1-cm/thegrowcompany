@@ -1,7 +1,7 @@
 "use client";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 운영 × 세일즈 서울세미나 — 사이트 전체 중앙 포스터 모달 (app/layout.tsx 에서 한 번만 마운트)
+// 운영 × 세일즈 부산세미나(구 서울세미나) — 사이트 전체 중앙 포스터 모달 (app/layout.tsx 에서 한 번만 마운트)
 //
 //  · 제외 경로: /edu/sales-ops* (본 페이지) · /checkout* · /admin* · /legal* · /login · /signup · /mypage · /auth*
 //    + 광고 랜딩(/consulting/community* · /edu/{gx-class,fc-class,startup-class}*)
@@ -160,13 +160,13 @@ export default function SeminarPosterModal() {
     <>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="spm" role="presentation" onClick={close}>
-        <div className="spm-card" role="dialog" aria-modal="true" aria-label="운영 세일즈 서울세미나 안내" onClick={(e) => e.stopPropagation()}>
+        <div className="spm-card" role="dialog" aria-modal="true" aria-label="운영 세일즈 부산세미나 안내" onClick={(e) => e.stopPropagation()}>
           <button type="button" className="spm-x" aria-label="팝업 닫기" onClick={close}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
-          <Link href={TARGET} className="spm-img" onClick={onGo} aria-label="운영 세일즈 서울세미나 자세히 보기">
+          <Link href={TARGET} className="spm-img" onClick={onGo} aria-label="운영 세일즈 부산세미나 자세히 보기">
             <picture>
               <source srcSet="/edu/sales-ops/popup-poster.webp" type="image/webp" />
               {/* eslint-disable-next-line @next/next/no-img-element */}

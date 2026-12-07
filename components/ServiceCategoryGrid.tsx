@@ -133,9 +133,9 @@ const groups: Group[] = [
     category: "그로우 에듀",
     desc: "피트니스 업계에 도움이 필요한 세미나를 진행합니다.",
     cards: [
-      { title: "운영/세일즈 서울세미나", img: "/edu/sales-ops/poster.jpg", href: "/edu/sales-ops#notify", photo: true, objectPosition: "50% 28%", status: { text: "1월 예정", glow: true, tone: "yellow" } }, // 운영/세일즈 서울세미나 카드 이미지
+      { title: "운영/세일즈 부산세미나", img: "/edu/sales-ops/poster.jpg", href: "/edu/sales-ops#notify", photo: true, objectPosition: "50% 0%", status: { text: "1월 23일(토)", glow: true, tone: "yellow" } }, // 운영/세일즈 서울세미나 카드 이미지
       { title: "창업 세미나", img: "/edu/edustartup.jpg", href: "/edu/startup-class#notify", photo: true, status: { text: "사전 알림 받기", glow: true, tone: "yellow" }, objectPosition: "center top" }, // 창업 세미나 카드 이미지
-      { title: "정규 FC 세미나", img: "/edu/edufc-poster.jpg", href: "/edu/fc-class#notify", photo: true, status: { text: "1월 예정", glow: true, tone: "yellow" } }, // 정규 FC 세미나 카드 이미지
+      { title: "정규 FC 세미나", img: "/edu/edufc-poster.jpg", href: "/edu/fc-class#notify", photo: true, status: { text: "1월 16일(토)", glow: true, tone: "yellow" } }, // 정규 FC 세미나 카드 이미지
       { title: "그룹운동 비즈니스 클래스", img: "/edu/edugx.jpg", href: "/edu/gx-class#notify", photo: true, status: { text: "사전 알림 받기", glow: true, tone: "yellow" } }, // 그룹운동 비즈니스 클래스 카드 이미지
       { title: "진단 컨설턴트 양성과정", img: "/edu/edudcc.jpg", href: "/edu/diagnostic-consultant", photo: true, status: { text: "(모집중)", glow: true }, objectPosition: "center top" }, // 진단 컨설턴트 양성과정 카드 이미지
     ],

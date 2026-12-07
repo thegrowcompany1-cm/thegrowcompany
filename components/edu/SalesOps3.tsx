@@ -38,8 +38,8 @@ const START_HOUR = parseInt(SO_TIME, 10); // "13:00~17:00" → 13
 const START_LABEL = START_HOUR >= 12 ? `오후 ${START_HOUR > 12 ? START_HOUR - 12 : 12}시` : `오전 ${START_HOUR}시`;
 const DATE_NUM = SO_DATE.replace(/\(.\)/, ""); // "2026.11.21"
 const DOW_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][new Date(SO_DEADLINE_MS + 9 * 3_600_000).getUTCDay()];
-const TOP_LINE = `${SO_DATE} ${START_LABEL} · 당산`;
-const LAST_LINE = `${SO_DATE} · 당산`;
+const TOP_LINE = `${SO_DATE} ${START_LABEL} · 부산`;
+const LAST_LINE = `${SO_DATE} · 부산`;
 const CTA_TEXT = SO_ENDED ? "오픈 알림 받기" : "내 자리 확보하기";
 
 // ── 이미지·영상 (기존 /edu/sales-ops 와 같은 경로) ───────────────────────────
@@ -648,7 +648,7 @@ export default function SalesOps3() {
                 {SO_TIME.replace(/~/g, "–")}
               </p>
               <p className="so3-tk-p">
-                {PLACE_SHORT} (당산)
+                {PLACE_SHORT} (부산 YWCA)
               </p>
               <p className="so3-tk-n">
                 4시간 집중 교육

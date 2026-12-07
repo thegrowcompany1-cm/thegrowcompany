@@ -37,14 +37,14 @@ const COURSES: {
   imgPos?: string;
 }[] = [
   {
-    // 1기 세미나는 종료(lib/salesOps.ts SO_ENDED) — 일정은 "1월 예정"으로 두고 카드는 해당 페이지의 오픈 알림(#notify)으로 연결한다.
+    // 2기(부산 1/23) 오픈 전(lib/salesOps.ts SO_ENDED) — 일정은 날짜로 두고 카드는 해당 페이지의 오픈 알림(#notify)으로 연결한다.
     // 카드 이미지는 메인 화면(components/ServiceCategoryGrid.tsx)의 그로우 에듀 카드와 같은 포스터·같은 자르기 위치를 쓴다. 교체할 때는 두 곳을 함께 바꾼다.
     href: "/edu/sales-ops#notify",
     img: "/edu/sales-ops/poster.jpg",
     alt: "피트니스 성장 마스터키 세미나 포스터",
-    imgPos: "50% 28%",
+    imgPos: "50% 0%",
     title: "피트니스 성장 마스터키 세미나",
-    target: "강사·실장·원장·점장 · 1월 예정",
+    target: "강사·실장·원장·점장 · 1월 23일(토) 부산",
     points: [
       "1부 김재강 대표 운영치트키 — 숫자·위임의 기술",
       "2부 황현진 대표 매출치트키 — 권유·호감의 기술",
