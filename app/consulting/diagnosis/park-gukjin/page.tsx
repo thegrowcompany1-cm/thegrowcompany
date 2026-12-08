@@ -10,7 +10,7 @@
 //  · mounted 클라이언트 전용 폼 렌더 + suppressHydrationWarning, innerHTML <script> 는 주입 이펙트가 재생성.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ConsultantCarousel from "@/components/ConsultantCarousel";
@@ -959,51 +959,64 @@ function HistorySlider() {
   );
 }
 
-export default function ParkGukjinDiagnosisPage() {
-  const [mounted, setMounted] = useState(false);
-  const [checked, setChecked] = useState<boolean[]>(CHECKS.map(() => false));
-  const [photoErr, setPhotoErr] = useState(false);
-  const [stickOn, setStickOn] = useState(false);
+// 하단 상담폼 — 페이지와 분리해 memo 로 감싼다. 폼 영역이 다시 그려지면 주입한 폼 스크립트의 바인딩이 풀려
+// 필수 선택·번호 확인 없이 전송되므로, 부모 상태(고정 CTA 등)가 바뀌어도 여기는 다시 렌더하지 않는다.
+// 마크업 객체도 상수로 둔다(객체가 새로 만들어지면 React 가 innerHTML 을 다시 쓴다).
+const BOTTOM_FORM_MARKUP = { __html: FORM_HTML_BOTTOM };
 
-  const bottomFormRef = useRef<HTMLDivElement>(null);
+// 컨테이너 내부 <script> 재생성 + 중복 id dedupe 공통 처리
+function injectContainer(container: HTMLDivElement) {
+  const seen = new Set<string>();
+  container.querySelectorAll<HTMLElement>("[id]").forEach((el) => {
+    if (!seen.has(el.id)) {
+      seen.add(el.id);
+      return;
+    }
+    let n = 2;
+    while (document.getElementById(`${el.id}-${n}`)) n++;
+    el.id = `${el.id}-${n}`;
+  });
+
+  const injected: HTMLScriptElement[] = [];
+  container.querySelectorAll("script").forEach((oldScript) => {
+    const newScript = document.createElement("script");
+    Array.from(oldScript.attributes).forEach((attr) => {
+      newScript.setAttribute(attr.name, attr.value);
+    });
+    newScript.textContent = oldScript.textContent;
+    document.body.appendChild(newScript);
+    injected.push(newScript);
+  });
+  return injected;
+}
+
+const BottomConsultForm = memo(function BottomConsultForm() {
+  const [mounted, setMounted] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // 컨테이너 내부 <script> 재생성 + 중복 id dedupe 공통 처리
-  const injectContainer = (container: HTMLDivElement) => {
-    const seen = new Set<string>();
-    container.querySelectorAll<HTMLElement>("[id]").forEach((el) => {
-      if (!seen.has(el.id)) {
-        seen.add(el.id);
-        return;
-      }
-      let n = 2;
-      while (document.getElementById(`${el.id}-${n}`)) n++;
-      el.id = `${el.id}-${n}`;
-    });
-
-    const injected: HTMLScriptElement[] = [];
-    container.querySelectorAll("script").forEach((oldScript) => {
-      const newScript = document.createElement("script");
-      Array.from(oldScript.attributes).forEach((attr) => {
-        newScript.setAttribute(attr.name, attr.value);
-      });
-      newScript.textContent = oldScript.textContent;
-      document.body.appendChild(newScript);
-      injected.push(newScript);
-    });
-    return injected;
-  };
-
   useEffect(() => {
     if (!mounted) return;
-    const container = bottomFormRef.current;
+    const container = ref.current;
     if (!container) return;
     const injected = injectContainer(container);
     return () => injected.forEach((s) => s.remove());
   }, [mounted]);
+
+  return mounted ? (
+    <div ref={ref} suppressHydrationWarning dangerouslySetInnerHTML={BOTTOM_FORM_MARKUP} />
+  ) : (
+    <div ref={ref} suppressHydrationWarning />
+  );
+});
+
+export default function ParkGukjinDiagnosisPage() {
+  const [checked, setChecked] = useState<boolean[]>(CHECKS.map(() => false));
+  const [photoErr, setPhotoErr] = useState(false);
+  const [stickOn, setStickOn] = useState(false);
 
   // 모바일 고정 CTA — 히어로와 하단 신청 영역이 보이는 동안은 숨긴다
   useEffect(() => {
@@ -1220,11 +1233,7 @@ export default function ParkGukjinDiagnosisPage() {
               </button>
             </div>
             <div className="pgj-formbox" id="pgj-form-bottom-wrap" style={{ marginTop: 24 }}>
-              {mounted ? (
-                <div ref={bottomFormRef} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FORM_HTML_BOTTOM }} />
-              ) : (
-                <div ref={bottomFormRef} suppressHydrationWarning />
-              )}
+              <BottomConsultForm />
             </div>
             <p className="pgj-disc">자금 지원과 보증 승인은 각 기관의 심사로 결정되며, 본 컨설팅은 승인을 보장하지 않습니다.</p>
           </div>

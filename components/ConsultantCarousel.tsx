@@ -19,6 +19,7 @@ const CONSULTANTS = [
   { slug: "heo-junyoung", name: "허준영", field: "신규 고객 유입 · AI", img: "/consultants/heo-junyoung.jpg" },
   { slug: "hwang-hyunjin", name: "황현진", field: "상담 등록률 · 세일즈 화법", img: "/consultants/hwang-hyunjin.png" },
   { slug: "park-gukjin", name: "박국진", field: "자금 · 보증", img: "/consultants/park-gukjin.jpg" },
+  { slug: "sim-junbo", name: "심준보", field: "AI 업무 자동화 · 시스템 구축", img: "/consultants/sim-junbo.jpg" },
   { slug: "lee-seokhoon", name: "이석훈", field: "운영시스템 · 데이터·AI", img: "/consultants/lee-seokhun.png" },
 ];
 

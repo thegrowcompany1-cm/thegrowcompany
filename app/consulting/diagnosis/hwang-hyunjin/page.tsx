@@ -9,7 +9,7 @@
 //  · mounted 클라이언트 전용 폼 렌더 + suppressHydrationWarning, innerHTML <script> 는 주입 이펙트가 재생성
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ConsultantCarousel from "@/components/ConsultantCarousel";
@@ -972,8 +972,61 @@ const CheckSvg = () => (
   </svg>
 );
 
-export default function HwangHyunjinDiagnosisPage() {
+// 하단 상담폼 — 페이지와 분리해 memo 로 감싼다. 폼 영역이 다시 그려지면 주입한 폼 스크립트의 바인딩이 풀려
+// 필수 선택·번호 확인 없이 전송되므로, 부모 상태(고정 CTA 등)가 바뀌어도 여기는 다시 렌더하지 않는다.
+// 마크업 객체도 상수로 둔다(객체가 새로 만들어지면 React 가 innerHTML 을 다시 쓴다).
+const BOTTOM_FORM_MARKUP = { __html: FORM_HTML_BOTTOM };
+
+// 컨테이너 내부 <script> 재생성 + 중복 id dedupe 공통 처리
+function injectContainer(container: HTMLDivElement) {
+  const seen = new Set<string>();
+  container.querySelectorAll<HTMLElement>("[id]").forEach((el) => {
+    if (!seen.has(el.id)) {
+      seen.add(el.id);
+      return;
+    }
+    let n = 2;
+    while (document.getElementById(`${el.id}-${n}`)) n++;
+    el.id = `${el.id}-${n}`;
+  });
+
+  const injected: HTMLScriptElement[] = [];
+  container.querySelectorAll("script").forEach((oldScript) => {
+    const newScript = document.createElement("script");
+    Array.from(oldScript.attributes).forEach((attr) => {
+      newScript.setAttribute(attr.name, attr.value);
+    });
+    newScript.textContent = oldScript.textContent;
+    document.body.appendChild(newScript);
+    injected.push(newScript);
+  });
+  return injected;
+}
+
+const BottomConsultForm = memo(function BottomConsultForm() {
   const [mounted, setMounted] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const container = ref.current;
+    if (!container) return;
+    const injected = injectContainer(container);
+    return () => injected.forEach((s) => s.remove());
+  }, [mounted]);
+
+  return mounted ? (
+    <div ref={ref} suppressHydrationWarning dangerouslySetInnerHTML={BOTTOM_FORM_MARKUP} />
+  ) : (
+    <div ref={ref} suppressHydrationWarning />
+  );
+});
+
+export default function HwangHyunjinDiagnosisPage() {
   const [checked, setChecked] = useState<boolean[]>(CHECKS.map(() => false));
   // 교정본 카드 — 첫 카드는 처음부터 바뀐 상태. 나머지는 화면에 들어오면 1회 자동 변경(직접 누른 카드는 건드리지 않는다)
   const [fixed, setFixed] = useState<boolean[]>([true, false, false]);
@@ -981,47 +1034,6 @@ export default function HwangHyunjinDiagnosisPage() {
   const sceneEls = useRef<(HTMLDivElement | null)[]>([]);
   const videoEls = useRef<(HTMLVideoElement | null)[]>([]);
   const [stickOn, setStickOn] = useState(false);
-
-  const bottomFormRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // 컨테이너 내부 <script> 재생성 + 중복 id dedupe 공통 처리
-  const injectContainer = (container: HTMLDivElement) => {
-    const seen = new Set<string>();
-    container.querySelectorAll<HTMLElement>("[id]").forEach((el) => {
-      if (!seen.has(el.id)) {
-        seen.add(el.id);
-        return;
-      }
-      let n = 2;
-      while (document.getElementById(`${el.id}-${n}`)) n++;
-      el.id = `${el.id}-${n}`;
-    });
-
-    const injected: HTMLScriptElement[] = [];
-    container.querySelectorAll("script").forEach((oldScript) => {
-      const newScript = document.createElement("script");
-      Array.from(oldScript.attributes).forEach((attr) => {
-        newScript.setAttribute(attr.name, attr.value);
-      });
-      newScript.textContent = oldScript.textContent;
-      document.body.appendChild(newScript);
-      injected.push(newScript);
-    });
-    return injected;
-  };
-
-  // 하단 상담폼 주입 (id 는 이미 -bottom 접미사라 상단과 충돌 없음)
-  useEffect(() => {
-    if (!mounted) return;
-    const container = bottomFormRef.current;
-    if (!container) return;
-    const injected = injectContainer(container);
-    return () => injected.forEach((s) => s.remove());
-  }, [mounted]);
 
   // 교정본: 카드가 60% 이상 보이면 1회 자동 변경
   useEffect(() => {
@@ -1345,11 +1357,7 @@ export default function HwangHyunjinDiagnosisPage() {
           <h2 className="hhj-h2">우리 센터 상담에서 어떤 문장이 새는지, 먼저 들어보겠습니다.</h2>
           <p className="hhj-p">무료 상담 · 더그로우컴퍼니 진단솔루션</p>
           <div className="hhj-formbox" style={{ marginTop: 24 }}>
-            {mounted ? (
-              <div ref={bottomFormRef} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FORM_HTML_BOTTOM }} />
-            ) : (
-              <div ref={bottomFormRef} suppressHydrationWarning />
-            )}
+            <BottomConsultForm />
           </div>
         </div>
       </section>

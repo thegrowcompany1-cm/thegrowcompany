@@ -16,6 +16,7 @@ const ROUTES = [
   "/consulting/diagnosis/park-jungmin",
   "/consulting/diagnosis/hwang-hyunjin",
   "/consulting/diagnosis/park-gukjin",
+  "/consulting/diagnosis/sim-junbo",
   "/consulting/diagnosis/lee-seokhoon",
   "/info",
   "/info/column",
