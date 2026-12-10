@@ -2315,16 +2315,6 @@ ${WT_MID_CTA_GRAY_HTML}
         <div class="faq-answer-text">종료 후에도 대표님이 직접 운영하실 수 있도록 운영 시스템과 직원 교육을 인수인계합니다. 종료 이후 운영관리본부의 점검과 피드백은 계약 조건에 따라 제공되며, 범위와 기간은 진단 시 안내드립니다.</div>
       </div>
     </div>
-
-    <div class="faq-item" onclick="toggleFaq(this)">
-      <div class="faq-question">
-        Q7. 매출 상승을 보장하나요?
-        <div class="faq-toggle">+</div>
-      </div>
-      <div class="faq-answer">
-        <div class="faq-answer-text">매출 상승을 보장해 드리지는 않습니다. 현장 상주 실적과 운영 시스템을 바탕으로 최선을 다해 진행하며, 결과는 매장의 상황에 따라 다를 수 있습니다.</div>
-      </div>
-    </div>
   </div>
 </div>
 
