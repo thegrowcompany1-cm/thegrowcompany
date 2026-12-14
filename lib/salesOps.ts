@@ -20,7 +20,7 @@ export const SO_CAPACITY: number | Pending = 100;
 /** 정상가 (원) — products 의 sales-ops 가격과 같아야 한다 (서버가 DB 가격으로 금액을 검증한다) */
 export const SO_PRICE_NORMAL = 165000;
 /** 스토리 인증가 (원) — products 의 sales-ops-story 가격과 같아야 한다 */
-export const SO_PRICE_STORY = 99000;
+export const SO_PRICE_STORY = 55000;
 /** 신청 마감 시각 — 세미나 시작 시각(2027-01-23 13:00 KST). 하단 바의 카운트다운 기준 */
 export const SO_DEADLINE_ISO = "2027-01-23T13:00:00+09:00";
 export const SO_DEADLINE_MS = Date.parse(SO_DEADLINE_ISO);
