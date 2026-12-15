@@ -19,7 +19,7 @@ type Tx = { transactionKey?: string; paymentKey?: string; orderId?: string; stat
 export type SeatInfo = { capacity: number; taken: number; remaining: number; paidKeys: Set<string> };
 
 // 단체 신청은 슬러그 뒤에 "-x<인원>" 이 붙는다 (lib/products.ts buildOrderId) — 한 결제가 인원 수만큼 자리를 쓴다
-const ORDER_RE = new RegExp(`^TGC-(?:${SO_PRODUCT_NORMAL}|${SO_PRODUCT_STORY})(?:-x([2-9]))?-\\d{13,}$`);
+const ORDER_RE = new RegExp(`^TGC-(?:${SO_PRODUCT_NORMAL}|${SO_PRODUCT_STORY})(?:-x(\\d{1,2}))?-\\d{13,}$`);
 const nowKst = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 19);
 
 let cache: { at: number; info: SeatInfo } | null = null;

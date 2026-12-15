@@ -8,6 +8,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { createClient } from "@supabase/supabase-js";
+import { SO_MAX_QTY } from "@/lib/salesOps";
 
 export type Product = {
   id: string;
@@ -55,19 +56,19 @@ const sanitizeSlug = (slug: string) =>
 export function buildOrderId(slug: string, qty = 1): string {
   const rand = Math.floor(1000 + Math.random() * 9000);
   // 수량이 2 이상이면 "-x<수량>" 을 슬러그 뒤에 심는다 (1명은 기존 형식 그대로 — 다른 상품과 호환)
-  const q = Number.isInteger(qty) && qty >= 2 && qty <= 9 ? `-x${qty}` : "";
+  const q = Number.isInteger(qty) && qty >= 2 && qty <= SO_MAX_QTY ? `-x${qty}` : "";
   return `${ORDER_ID_PREFIX}-${sanitizeSlug(slug)}${q}-${Date.now()}${rand}`;
 }
 
 /** 주문번호에서 상품 슬러그를 되꺼낸다. 형식이 아니면 null */
 export function parseOrderIdSlug(orderId: string): string | null {
-  const m = /^TGC-([a-z0-9-]+?)(?:-x[2-9])?-\d{13,}$/.exec(orderId);
+  const m = /^TGC-([a-z0-9-]+?)(?:-x\d{1,2})?-\d{13,}$/.exec(orderId);
   return m ? m[1] : null;
 }
 
 /** 주문번호에 심긴 수량 (없으면 1) */
 export function parseOrderIdQty(orderId: string): number {
-  const m = /^TGC-[a-z0-9-]+?-x([2-9])-\d{13,}$/.exec(orderId);
+  const m = /^TGC-[a-z0-9-]+?-x(\d{1,2})-\d{13,}$/.exec(orderId);
   return m ? Number(m[1]) : 1;
 }
 
@@ -79,7 +80,7 @@ const readAttendees = (v: unknown): Attendee[] =>
     ? v
         .map((a) => ({ name: String((a as Attendee)?.name ?? "").slice(0, 30), phone: String((a as Attendee)?.phone ?? "").slice(0, 20) }))
         .filter((a) => a.name || a.phone)
-        .slice(0, 8)
+        .slice(0, SO_MAX_QTY - 1)
     : [];
 
 // ── 주문자 정보 임시 보관 ───────────────────────────────────────────────────

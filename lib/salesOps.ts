@@ -27,7 +27,7 @@ export const SO_DEADLINE_MS = Date.parse(SO_DEADLINE_ISO);
 /** 잔여석 집계 시작 시각(KST) — 상품을 연 날. 이전 거래는 세지 않는다 */
 export const SO_SALES_FROM = "2026-12-07T00:00:00"; // 2기 판매 시작일 — 1기 판매분은 세지 않는다
 /** 한 번에 결제할 수 있는 최대 인원 (단체 신청) — 금액 = 단가 × 인원 */
-export const SO_MAX_QTY = 5;
+export const SO_MAX_QTY = 20;
 /* ▲▲ 여기까지 ▲▲ */
 
 /**
