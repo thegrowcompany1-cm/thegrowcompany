@@ -303,6 +303,20 @@ const DETAIL_HTML = `<div class="fc1">
 .fc1-result .fc1-wrap{text-align:center}
 .fc1-hl{background:linear-gradient(transparent 60%,rgba(34,197,94,.35) 60%)}
 .fc1-res-sub{font-size:16px;font-weight:800;color:#333;margin:40px 0 16px}
+/* 7-1. 블로그 글쓰기 화면 녹화 (GIF → mp4 반복 재생) */
+.fc1-blog{background:#f6f7f9}
+.fc1-blog .fc1-wrap{max-width:1080px;text-align:center}
+.fc1-blog .fc1-h2{word-break:keep-all}
+.fc1-blog-grid{display:flex;gap:14px;margin:32px -20px 0;padding:0 20px 6px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fc1-blog-grid::-webkit-scrollbar{display:none}
+.fc1-blog-grid>.fc1-blog-item{flex:0 0 82%;scroll-snap-align:center}
+@media(min-width:768px){.fc1-blog-grid{flex-wrap:wrap;justify-content:center;overflow:visible;scroll-snap-type:none;margin:32px 0 0;padding:0;gap:24px}.fc1-blog-grid>.fc1-blog-item{flex:0 0 calc((100% - 24px)/2)}}
+@media(min-width:1024px){.fc1-blog-grid>.fc1-blog-item{flex:0 0 calc((100% - 48px)/3)}}
+.fc1-blog-item{margin:0;background:#fff;border:1px solid #e6e8ec;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.fc1-blog-item video{display:block;width:100%;height:auto;aspect-ratio:1443/1259;object-fit:cover;object-position:top;background:#fff}
+.fc1-blog-item video.fc1-blog-contain{object-fit:contain;object-position:center;background:#fff}
+.fc1-blog-item figcaption{text-align:left;display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-top:1px solid #eef0f3;font-size:15px;font-weight:700;line-height:1.55;color:#222;word-break:keep-all}
+.fc1-blog-item figcaption b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#009519;color:#fff;font-size:13px;font-weight:900}
 .fc1-res-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:0 auto}
 .fc1-res-grid img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid #eee}
 .fc1-res-big{display:block;width:100%;max-width:760px;margin:0 auto;border-radius:16px;border:1px solid #eee}
@@ -637,6 +651,37 @@ const DETAIL_HTML = `<div class="fc1">
     </div>
     <h3 class="fc1-res-sub fc1-reveal">플레이스 상위노출 사례</h3>
     <img class="fc1-res-big fc1-reveal-scale" src="/legacy/fc-class/7c7d9cddb406a.png" alt="네이버 플레이스 상위노출 사례">
+  </div>
+</section>
+
+<!-- 7-1. 블로그 글쓰기 실제 화면 -->
+<section data-track-section="blog" class="fc1-sec fc1-blog">
+  <div class="fc1-wrap">
+    <p class="fc1-rev-label fc1-reveal">마케팅 · 블로그 자동화</p>
+    <h2 class="fc1-h2 fc1-reveal">블로그 글,<br><span class="fc1-hl">자동으로 작성하는 법까지 배웁니다</span></h2>
+    <p class="fc1-sub fc1-reveal">정규과정 마케팅 파트에서는 센터 홍보용 블로그 글을 AI로 자동 작성하는 과정을 직접 실습합니다. 아래 화면은 실제 작성 과정 녹화입니다.</p>
+    <div class="fc1-blog-grid fc1-reveal">
+      <figure class="fc1-blog-item">
+        <video src="/edu/fc-class/blog-1.mp4" poster="/edu/fc-class/blog-1.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 1"></video>
+        <figcaption><b>1</b>첫 줄은 고객이 실제로 들어본 질문으로 시작합니다</figcaption>
+      </figure>
+      <figure class="fc1-blog-item">
+        <video src="/edu/fc-class/blog-2.mp4" poster="/edu/fc-class/blog-2.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 2"></video>
+        <figcaption><b>2</b>꼭 읽혀야 할 문장만 형광펜으로 강조합니다</figcaption>
+      </figure>
+      <figure class="fc1-blog-item">
+        <video src="/edu/fc-class/blog-3.mp4" poster="/edu/fc-class/blog-3.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 3"></video>
+        <figcaption><b>3</b>사진 아래에는 상담 때 물어볼 질문을 남겨 둡니다</figcaption>
+      </figure>
+      <figure class="fc1-blog-item">
+        <video src="/edu/fc-class/blog-4.mp4" poster="/edu/fc-class/blog-4.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 4"></video>
+        <figcaption><b>4</b>관련 글을 연결해 다음 글로 이어지게 만듭니다</figcaption>
+      </figure>
+      <figure class="fc1-blog-item">
+        <video class="fc1-blog-contain" src="/edu/fc-class/blog-5.mp4" poster="/edu/fc-class/blog-5.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 5"></video>
+        <figcaption><b>5</b>노란우산 소득공제 글도 화면에서 자동으로 작성합니다</figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 

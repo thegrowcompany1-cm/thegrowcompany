@@ -13,7 +13,7 @@ export const TRACK_SECTION_ORDER: Record<string, string[]> = {
   "/consulting/startup3": ["hero", "empathy", "redefine", "capital", "site", "interior", "members", "ops", "proof", "honest", "form", "faq"],
   "/consulting/outsourcing": ["hero", "empathy", "video", "proof", "compare", "solution", "process", "aftercare", "review", "faq", "form"],
   "/consulting/outsourcing2": ["hero", "empathy", "proof", "process", "video", "review", "compare", "solution", "aftercare", "faq", "form"],
-  "/edu/fc-class": ["hero", "problem", "solution", "instructor", "curriculum", "review", "result", "gallery", "feedback", "target", "benefit", "faq", "price"],
+  "/edu/fc-class": ["hero", "problem", "solution", "instructor", "curriculum", "review", "result", "blog", "gallery", "feedback", "target", "benefit", "faq", "price"],
   "/edu/gx-class": ["hero", "stats", "problem", "loop", "solution", "reframe", "system", "proof", "story", "result", "newconv", "revenue", "rejoin", "community", "price"],
   "/edu/sales-ops": ["hero", "target", "problem", "hwang", "kim", "ops", "curriculum", "change", "closing", "form"],
   "/edu/sales-ops3": ["hero", "enemy", "problem", "belief", "hwang", "owner", "kim", "target", "ticket", "curriculum", "form"],
