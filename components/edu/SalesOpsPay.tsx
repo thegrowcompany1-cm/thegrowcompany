@@ -436,8 +436,8 @@ export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, pre
           <b>{SO_HOST_NAME} 주관 · 부산 특별 할인</b>
           {hostBadge === "full" && (
             <span>
-              이번 부산 세미나는 {SO_HOST_NAME} 주관으로 열립니다. 부산 참가자를 위해 스토리 인증가를 {won(SO_PRICE_STORY_WAS)}에서{" "}
-              {won(SO_PRICE_STORY)}으로 낮췄습니다.
+              이번 부산 세미나는 {SO_HOST_NAME} 주관으로 열려, 부산 참가자분들께는 스토리 인증가에서 추가 할인을 더해{" "}
+              {won(SO_PRICE_STORY)}에 모십니다.
             </span>
           )}
         </p>
