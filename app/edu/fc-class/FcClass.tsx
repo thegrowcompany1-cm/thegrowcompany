@@ -790,7 +790,7 @@ const DETAIL_HTML = `<div class="fc1">
       </div>
       <div class="fc1-bf fc1-reveal">
         <div class="fc1-bf-no">04</div>
-        <div><h3>창업·운영·마케팅 전자책</h3><p>수강 후 복습용 전자책 무료 제공</p></div>
+        <div><h3>마케팅 · 자동화 1:1 밀착 피드백</h3><p>강의 후 내 센터에 직접 적용하면서 막히는 마케팅과 자동화를 1:1로 피드백해드립니다</p></div>
       </div>
     </div>
   </div>
