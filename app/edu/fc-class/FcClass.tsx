@@ -315,6 +315,14 @@ const DETAIL_HTML = `<div class="fc1">
 .fc1-blog-item{margin:0;background:#fff;border:1px solid #e6e8ec;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.06)}
 .fc1-blog-item video{display:block;width:100%;height:auto;aspect-ratio:1443/1259;object-fit:cover;object-position:top;background:#fff}
 .fc1-blog-item video.fc1-blog-contain{object-fit:contain;object-position:center;background:#fff}
+.fc1-tl-part{display:inline-block;margin-right:8px;padding:2px 9px;border-radius:999px;background:#009519;color:#fff;font-size:12px;font-weight:800;vertical-align:middle}
+.fc1-part{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;margin:24px auto 0;text-align:left}
+.fc1-part-item{background:#fff;border:1px solid #e6e8ec;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;word-break:keep-all}
+.fc1-part-item b{font-size:16px;color:#222;line-height:1.4}
+.fc1-part-item small{font-size:12.5px;color:#888}
+.fc1-part-tag{align-self:flex-start;font-size:12px;font-weight:800;color:#666;background:#f1f2f4;border-radius:999px;padding:3px 10px}
+.fc1-part-item.is-on{border:2px solid #009519;box-shadow:0 6px 18px rgba(0,149,25,.12)}
+.fc1-part-item.is-on .fc1-part-tag{color:#fff;background:#009519}
 .fc1-blog-item figcaption{text-align:left;display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-top:1px solid #eef0f3;font-size:15px;font-weight:700;line-height:1.55;color:#222;word-break:keep-all}
 .fc1-blog-item figcaption b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#009519;color:#fff;font-size:13px;font-weight:900}
 .fc1-res-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:0 auto}
@@ -569,7 +577,7 @@ const DETAIL_HTML = `<div class="fc1">
         <div class="fc1-tl-node">1</div>
         <div class="fc1-tl-card">
           <div class="fc1-tl-head"><span class="fc1-tl-time">2시간</span><span class="fc1-tl-who">김재강 대표</span></div>
-          <p class="fc1-tl-title">운영 · 관리 시스템</p>
+          <p class="fc1-tl-title"><span class="fc1-tl-part">운영 파트</span>운영 · 관리 시스템</p>
           <p class="fc1-tl-quote">수업을 잘하는 것과 센터를 잘 굴리는 것은 완전히 다릅니다. 매출이 돌아가는 운영의 뼈대를 세웁니다.</p>
           <ul class="fc1-tl-list">
             <li>트레이너 · 팀장 · 매니저, 역할은 완전히 다르다</li>
@@ -586,14 +594,14 @@ const DETAIL_HTML = `<div class="fc1">
         <div class="fc1-tl-node">2</div>
         <div class="fc1-tl-card">
           <div class="fc1-tl-head"><span class="fc1-tl-time">1시간</span><span class="fc1-tl-who">허준영 본부장</span></div>
-          <p class="fc1-tl-title">매출로 이어지는 마케팅</p>
+          <p class="fc1-tl-title"><span class="fc1-tl-part">마케팅 파트</span>매출로 이어지는 마케팅 · 자동화</p>
           <p class="fc1-tl-quote">대행사에 맡겨도 효과가 없었다면, 방법이 틀린 겁니다. 회사에서 실제로 돌리는 방법을 그대로 공개합니다.</p>
           <ul class="fc1-tl-list">
             <li>고객은 4단계로 움직인다 (퍼널)</li>
             <li>네이버가 진짜 원하는 것</li>
             <li>플레이스 상위노출은 운이 아니다</li>
             <li>클릭을 부르는 제목의 공식</li>
-            <li>문의로 이어지는 블로그 글쓰기</li>
+            <li>문의로 이어지는 블로그 글쓰기 · AI 자동 작성</li>
             <li>이제 AI가 검색을 대신한다</li>
             <li>광고비 아끼는 메타 광고 세팅</li>
           </ul>
@@ -657,29 +665,28 @@ const DETAIL_HTML = `<div class="fc1">
 <!-- 7-1. 블로그 글쓰기 실제 화면 -->
 <section data-track-section="blog" class="fc1-sec fc1-blog">
   <div class="fc1-wrap">
-    <p class="fc1-rev-label fc1-reveal">마케팅 · 블로그 자동화</p>
-    <h2 class="fc1-h2 fc1-reveal">블로그 글,<br><span class="fc1-hl">자동으로 작성하는 법까지 배웁니다</span></h2>
-    <p class="fc1-sub fc1-reveal">정규과정 마케팅 파트에서는 센터 홍보용 블로그 글을 AI로 자동 작성하는 과정을 직접 실습합니다. 아래 화면은 실제 작성 과정 녹화입니다.</p>
+    <p class="fc1-rev-label fc1-reveal">마케팅 파트 · 허준영 본부장</p>
+    <h2 class="fc1-h2 fc1-reveal">피트니스 마케팅,<br><span class="fc1-hl">자동화까지 배웁니다</span></h2>
+    <p class="fc1-sub fc1-reveal">정규과정은 운영 파트와 마케팅 파트로 나뉩니다. 아래 화면은 마케팅 파트에서 직접 실습하는 마케팅 자동화 실제 녹화입니다.</p>
+    <div class="fc1-part fc1-reveal">
+      <div class="fc1-part-item"><span class="fc1-part-tag">운영 파트</span><b>운영 · 관리 시스템</b><small>김재강 대표 · 2시간</small></div>
+      <div class="fc1-part-item is-on"><span class="fc1-part-tag">마케팅 파트</span><b>피트니스 마케팅 자동화</b><small>허준영 본부장 · 1시간 · 아래 화면</small></div>
+    </div>
     <div class="fc1-blog-grid fc1-reveal">
       <figure class="fc1-blog-item">
-        <video src="/edu/fc-class/blog-1.mp4" poster="/edu/fc-class/blog-1.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 1"></video>
-        <figcaption><b>1</b>첫 줄은 고객이 실제로 들어본 질문으로 시작합니다</figcaption>
+        <video src="/edu/fc-class/blog-1.mp4" poster="/edu/fc-class/blog-1.jpg" autoplay muted loop playsinline preload="metadata" aria-label="마케팅 자동화 실습 화면 1"></video>
       </figure>
       <figure class="fc1-blog-item">
-        <video src="/edu/fc-class/blog-2.mp4" poster="/edu/fc-class/blog-2.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 2"></video>
-        <figcaption><b>2</b>꼭 읽혀야 할 문장만 형광펜으로 강조합니다</figcaption>
+        <video src="/edu/fc-class/blog-2.mp4" poster="/edu/fc-class/blog-2.jpg" autoplay muted loop playsinline preload="metadata" aria-label="마케팅 자동화 실습 화면 2"></video>
       </figure>
       <figure class="fc1-blog-item">
-        <video src="/edu/fc-class/blog-3.mp4" poster="/edu/fc-class/blog-3.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 3"></video>
-        <figcaption><b>3</b>사진 아래에는 상담 때 물어볼 질문을 남겨 둡니다</figcaption>
+        <video src="/edu/fc-class/blog-3.mp4" poster="/edu/fc-class/blog-3.jpg" autoplay muted loop playsinline preload="metadata" aria-label="마케팅 자동화 실습 화면 3"></video>
       </figure>
       <figure class="fc1-blog-item">
-        <video src="/edu/fc-class/blog-4.mp4" poster="/edu/fc-class/blog-4.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 4"></video>
-        <figcaption><b>4</b>관련 글을 연결해 다음 글로 이어지게 만듭니다</figcaption>
+        <video src="/edu/fc-class/blog-4.mp4" poster="/edu/fc-class/blog-4.jpg" autoplay muted loop playsinline preload="metadata" aria-label="마케팅 자동화 실습 화면 4"></video>
       </figure>
       <figure class="fc1-blog-item">
-        <video class="fc1-blog-contain" src="/edu/fc-class/blog-5.mp4" poster="/edu/fc-class/blog-5.jpg" autoplay muted loop playsinline preload="metadata" aria-label="블로그 글쓰기 화면 녹화 5"></video>
-        <figcaption><b>5</b>노란우산 소득공제 글도 화면에서 자동으로 작성합니다</figcaption>
+        <video class="fc1-blog-contain" src="/edu/fc-class/blog-5.mp4" poster="/edu/fc-class/blog-5.jpg" autoplay muted loop playsinline preload="metadata" aria-label="마케팅 자동화 실습 화면 5"></video>
       </figure>
     </div>
   </div>
