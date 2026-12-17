@@ -691,7 +691,7 @@ export default function SalesOps3() {
             </div>
           </div>
           <div className={"so3-pay" + (normalOpen ? " is-open" : "")} onClickCapture={onPayCapture} onClick={onPayBubble}>
-            <SalesOpsPay stack disabled={closed} disabledMessage="신청이 마감되었습니다" />
+            <SalesOpsPay stack hostBadge="simple" disabled={closed} disabledMessage="신청이 마감되었습니다" />
           </div>
           {!normalOpen && !closed && (
             <button type="button" className="so3-more" onClick={() => setNormalOpen(true)}>

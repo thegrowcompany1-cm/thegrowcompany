@@ -21,6 +21,11 @@ export const SO_CAPACITY: number | Pending = 100;
 export const SO_PRICE_NORMAL = 165000;
 /** 스토리 인증가 (원) — products 의 sales-ops-story 가격과 같아야 한다 */
 export const SO_PRICE_STORY = 55000;
+/** 스토리 인증가의 이전 가격 (원) — 유니크짐 주관 부산 특별 할인 전 금액. 화면 표기(취소선·할인율)에만 쓴다. 결제 금액과 무관 */
+export const SO_PRICE_STORY_WAS = 99000;
+/** 주관사 — 유니크짐. 로고는 public/edu/sales-ops/unique-gym-logo.png (550×510) */
+export const SO_HOST_NAME = "유니크짐";
+export const SO_HOST_LOGO = "/edu/sales-ops/unique-gym-logo.png";
 /** 신청 마감 시각 — 세미나 시작 시각(2027-01-23 13:00 KST). 하단 바의 카운트다운 기준 */
 export const SO_DEADLINE_ISO = "2027-01-23T13:00:00+09:00";
 export const SO_DEADLINE_MS = Date.parse(SO_DEADLINE_ISO);
@@ -66,8 +71,8 @@ export function soResolveLanding(productSlug: string, landing?: string | null): 
 /** 인증가 조건 미충족 시 안내하는 차액 (원) */
 export const SO_PRICE_DIFF = SO_PRICE_NORMAL - SO_PRICE_STORY;
 
-/** 인증가 할인율(%) — 소수점 버림 */
-export const SO_STORY_DISCOUNT_PCT = Math.floor((SO_PRICE_DIFF / SO_PRICE_NORMAL) * 100);
+/** 인증가 할인율(%) — 취소선으로 보이는 이전 가격(SO_PRICE_STORY_WAS) 대비, 소수점 버림 */
+export const SO_STORY_DISCOUNT_PCT = Math.floor(((SO_PRICE_STORY_WAS - SO_PRICE_STORY) / SO_PRICE_STORY_WAS) * 100);
 
 export const soIsPending = (v: unknown): v is Pending => v === SO_PENDING;
 

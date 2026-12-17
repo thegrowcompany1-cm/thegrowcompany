@@ -33,6 +33,8 @@ import {
   SO_PRODUCT_STORY,
   SO_DATE,
   SO_PLACE,
+  SO_HOST_LOGO,
+  SO_HOST_NAME,
   SO_PRICE_NORMAL,
   SO_PRICE_STORY,
   SO_TIME,
@@ -398,6 +400,9 @@ const SO_STYLE = `
 @media(prefers-reduced-motion:reduce){.so-ghost,.so-hl,.so-sub1,.so-sub2,.so-late{transition:none!important}}
 .so-hl{margin:0 0 10px;font-size:15px;font-weight:700;line-height:1.4;color:#22B573}
 .so-hero-sub{margin:0 0 26px}
+.so-host-line{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;font-size:15px;font-weight:700;line-height:1.4;color:#C8D3CD}
+.so-host-line img{display:block;width:auto;height:28px}
+.so-host-line b{color:#fff;font-weight:800}
 .so-sub1{display:block;margin:0 0 6px;font-size:24px;font-weight:700;line-height:1.4;color:#C8D3CD}
 .so-sub2{display:block;font-size:46px;font-weight:900;line-height:1.28;text-wrap:balance}
 /* 대상 안내 — 가운데가 은은하게 밝고 양쪽으로 사라지는 띠(위아래 1px 선). 좁은 화면(단일 컬럼)에서는 화면 가로 꽉 차게 */
@@ -1133,6 +1138,12 @@ export default function SalesOps() {
                 </p>
               ))}
             </div>
+            <p className="so-host-line so-late">
+              <img src={SO_HOST_LOGO} alt={`${SO_HOST_NAME} 로고`} width={550} height={510} decoding="async" />
+              <span>
+                주관 <b>{SO_HOST_NAME}</b>
+              </span>
+            </p>
           </div>
 
           <div className="so-people so-late">
@@ -1537,6 +1548,10 @@ export default function SalesOps() {
                 <td>
                   {SO_DATE} {SO_TIME}
                 </td>
+              </tr>
+              <tr>
+                <th scope="row">주관</th>
+                <td>{SO_HOST_NAME}</td>
               </tr>
               <tr>
                 <th scope="row">장소</th>

@@ -18,8 +18,11 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   SO_MAX_QTY,
+  SO_HOST_LOGO,
+  SO_HOST_NAME,
   SO_PRICE_NORMAL,
   SO_PRICE_STORY,
+  SO_PRICE_STORY_WAS,
   SO_PRODUCT_NORMAL,
   SO_PRODUCT_STORY,
   SO_STORY_DISCOUNT_PCT,
@@ -54,6 +57,14 @@ const SOP_RAW = `
 .sop-role span{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 4px;border:1px solid #d6d6d6;border-radius:10px;background:#fff;font-size:14px;font-weight:700;text-align:center;line-height:1.3;transition:background-color .2s,border-color .2s,color .2s}
 .sop-role input:checked+span{background:var(--sop-acc-soft);border-color:var(--sop-acc);color:var(--sop-acc-dark)}
 .sop-role input:focus-visible+span{outline:2px solid var(--sop-acc);outline-offset:2px}
+.sop-host{display:flex;align-items:center;gap:16px;margin:18px 0 0;padding:14px 18px;background:var(--sop-soft);border:1px solid var(--sop-line);border-radius:14px}
+.sop-host img{flex:none;display:block;width:auto;height:52px;max-width:none}
+.sop-host-t{min-width:0;word-break:keep-all}
+.sop-host-t b{display:block;font-size:16px;font-weight:900;line-height:1.4;color:var(--sop-acc-dark)}
+.sop-host-t span{display:block;margin-top:4px;font-size:13.5px;font-weight:600;line-height:1.6;color:#444}
+.sop-host.is-simple{padding:10px 14px;gap:12px}
+.sop-host.is-simple img{height:40px}
+.sop-host.is-simple .sop-host-t b{font-size:15px}
 .sop-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px;align-items:start}
 .sop-cards.is-stack{grid-template-columns:minmax(0,1fr)}
 .sop-card{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--sop-bg);border:1px solid var(--sop-line);border-radius:20px;padding:28px 24px 24px}
@@ -119,13 +130,15 @@ type Props = {
   /** true 면 신청 폼·결제 버튼을 모두 비활성화하고 disabledMessage 를 보여 준다 (마감·매진) */
   disabled?: boolean;
   disabledMessage?: string;
+  /** 유니크짐 주관 특별 할인 배지 — full(로고+제목+설명, 기본) / simple(로고+제목만, 광고 랜딩용) */
+  hostBadge?: "full" | "simple";
   /** 부모 페이지의 포인트 색을 맞추고 싶을 때 (예: 시안 페이지의 블루) */
   accent?: string;
   accentDark?: string;
   accentSoft?: string;
 };
 
-export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, presetRole, disabled, disabledMessage }: Props) {
+export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, presetRole, disabled, disabledMessage, hostBadge = "full" }: Props) {
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -416,6 +429,20 @@ export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, pre
         </div>
       </div>
 
+      {/* 주관사 특별 할인 배지 — 결제 카드 바로 위 */}
+      <div className={"sop-host" + (hostBadge === "simple" ? " is-simple" : "")}>
+        <img src={SO_HOST_LOGO} alt={`${SO_HOST_NAME} 로고`} width={550} height={510} loading="lazy" decoding="async" />
+        <p className="sop-host-t">
+          <b>{SO_HOST_NAME} 주관 · 부산 특별 할인</b>
+          {hostBadge === "full" && (
+            <span>
+              이번 부산 세미나는 {SO_HOST_NAME} 주관으로 열립니다. 부산 참가자를 위해 스토리 인증가를 {won(SO_PRICE_STORY_WAS)}에서{" "}
+              {won(SO_PRICE_STORY)}으로 낮췄습니다.
+            </span>
+          )}
+        </p>
+      </div>
+
       {/* 결제 카드 2개 — 인증가(위/왼쪽) · 정상가 */}
       <div className={"sop-cards" + (stack ? " is-stack" : "")}>
         <div className="sop-card is-story">
@@ -425,7 +452,7 @@ export default function SalesOpsPay({ stack, accent, accentDark, accentSoft, pre
           </div>
           <p className="sop-tag">스토리 인증가</p>
           <p className="sop-price-row">
-            <span className="sop-was">{won(SO_PRICE_NORMAL)}</span>
+            <span className="sop-was">{won(SO_PRICE_STORY_WAS)}</span>
             <span className="sop-price">
               {won(SO_PRICE_STORY)}
               <span className="sop-vat">(VAT포함)</span>
