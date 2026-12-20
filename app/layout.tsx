@@ -8,6 +8,7 @@ import MetaPixel from "@/components/MetaPixel";
 import ScrollDepthTracker from "@/components/ScrollDepthTracker";
 import VisitTracker from "@/components/VisitTracker";
 import SeminarPosterModal from "@/components/SeminarPosterModal";
+import KakaoChatButton from "@/components/KakaoChatButton";
 import { SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/site";
 
 const notoSansKR = Noto_Sans_KR({
@@ -129,6 +130,8 @@ export default function RootLayout({
         <ScrollDepthTracker />
         {/* 자체 익명 방문 추적 — /admin/ga 의 실시간 방문자·여정·섹션 이탈. /admin 과 봇은 제외 (components/VisitTracker.tsx) */}
         <VisitTracker />
+        {/* 창업·위탁 컨설팅 랜딩 오른쪽 하단 카카오톡 채널 문의 버튼 (components/KakaoChatButton.tsx) */}
+        <KakaoChatButton />
         {/* 세미나 중앙 포스터 모달 — 제외 경로·종료 시각(POPUP_UNTIL)은 components/SeminarPosterModal.tsx 상단 */}
         <SeminarPosterModal />
       </body>
