@@ -9,6 +9,7 @@
 
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { CHANNEL_SET, CLICK_ID_TYPES } from "@/lib/attribution";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -99,6 +100,26 @@ export async function POST(request: Request) {
         p_scroll: int(body.maxScrollPct, 100),
         p_section: text(body.lastSection, 60),
         p_end: type === "end",
+      });
+    } else if (type === "attr") {
+      // 세션별 유입 채널 — 관리자 "유입·상담" 의 채널별 방문 수 (supabase/migrations/20261225_lead_attribution.sql)
+      const session = typeof body.sessionId === "string" && ID_RE.test(body.sessionId) ? body.sessionId : null;
+      const landing = cleanPath(body.landing);
+      const ch = text(body.channel, 30);
+      if (!session || !landing || landing.startsWith("/admin") || landing.startsWith("/api")) return done();
+      const cid = text(body.clickIdType, 20);
+      await db.rpc("track_attribution_session", {
+        p_session: session,
+        p_visitor: visitor,
+        p_channel: ch && CHANNEL_SET.has(ch) ? ch : "direct",
+        p_utm_source: text(body.utmSource, 100),
+        p_utm_medium: text(body.utmMedium, 100),
+        p_utm_campaign: text(body.utmCampaign, 150),
+        p_utm_content: text(body.utmContent, 150),
+        p_utm_term: text(body.utmTerm, 150),
+        p_click_id_type: cid && (CLICK_ID_TYPES as readonly string[]).includes(cid) ? cid : null,
+        p_referrer: text(body.referrer, 300),
+        p_landing: landing,
       });
     } else if (type === "section") {
       const session = typeof body.sessionId === "string" && ID_RE.test(body.sessionId) ? body.sessionId : null;

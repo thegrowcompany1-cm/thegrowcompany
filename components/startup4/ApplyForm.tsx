@@ -11,6 +11,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { STARTUP4_FORM_ACTION, STARTUP4_FORM_SOURCE, STARTUP4_SERVICE_OPTIONS } from "@/lib/startup4";
+import { submitFormLead } from "@/lib/leadSubmit";
 
 type Gtag = (...args: unknown[]) => void;
 
@@ -103,12 +104,9 @@ export default function ApplyForm({ p, cta, defaultService }: { p: string; cta: 
     const service = form.querySelector<HTMLInputElement>('input[name="service"]:checked')?.value ?? "";
 
     fireGa("form_submit", { form_source: STARTUP4_FORM_SOURCE, service });
-    try {
-      const fb = (window as unknown as { __tgcFbTrack?: (ev: string, d: Record<string, unknown>) => void }).__tgcFbTrack;
-      if (typeof fb === "function") fb("Lead", { content_name: STARTUP4_FORM_SOURCE });
-    } catch {
-      // 픽셀 실패는 무시
-    }
+    // 메타 Lead · GA4 generate_lead 는 상담 신청이 DB 에 저장된 뒤 한 번만 보낸다 (제출 시점 Lead 는 제거).
+    // 시트 전송과 별개로 같은 신청을 leads 에 저장하며, 유입 경로(최초·마지막)는 자동으로 붙는다.
+    void submitFormLead(form, { formSource: STARTUP4_FORM_SOURCE, extraNames: ["service", "industry", "area", "route"] });
 
     sendingRef.current = true;
     clearTimer();

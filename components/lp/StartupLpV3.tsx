@@ -19,6 +19,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { submitFormLead } from "@/lib/leadSubmit";
 
 const FORM_ACTION =
   "https://script.google.com/macros/s/AKfycbyTIVLMDS-DQjOZ1fIP9DbzJ2NONxyn6mdjEik1_ZG31XB9TVO0Y5_odvFwO1M0AcJ21Q/exec";
@@ -721,7 +722,7 @@ export default function StartupLpV3() {
         try {
           const w = window as Win;
           if (typeof w.gtag === "function") w.gtag("event", "form_submit", { form_source: FORM_SOURCE, service: FORM_SERVICE });
-          if (typeof w.__tgcFbTrack === "function") w.__tgcFbTrack("Lead", { content_name: FORM_SOURCE });
+          // 메타 Lead · GA4 generate_lead 는 상담 신청이 DB 에 저장된 뒤 lib/leadSubmit.ts 가 한 번만 보낸다 (제출 시점 Lead 는 제거)
           setSent(true);
         } finally {
           setSubmitting(false);
@@ -743,6 +744,8 @@ export default function StartupLpV3() {
       const routeEl = form.querySelector<HTMLInputElement>('input[name="route"]:checked');
       const routeOrig = routeEl?.value ?? "";
       if (routeEl && stage !== null) routeEl.value = `${routeOrig} / 준비단계: ${STAGES[stage].label}`;
+      // 시트 전송과 별개로 같은 신청을 DB(leads)에 저장한다. 유입 경로(최초·마지막)는 자동으로 붙는다
+      void submitFormLead(form, { formSource: FORM_SOURCE, extraNames: ["service", "industry", "area", "route"] });
       try {
         form.submit();
       } finally {

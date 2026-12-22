@@ -2739,10 +2739,7 @@ function toggleFaq(el) {
     var p = { form_source: FORM_SOURCE, lead_source: routeValue, video_started: vv.started ? 1 : 0, video_max_pct: vv.maxPct || 0 };
     /* 실제 전송 성공 시점에 한 번씩만. (form_submit 은 향상된 측정이 제출 클릭 때 이미 자동 전송한다) */
     ga('form_submit_success', p);
-    ga('generate_lead', p);
-    try {
-      if (typeof window.__tgcFbTrack === 'function') window.__tgcFbTrack('Lead', { content_name: FORM_SOURCE, landing_variant: VARIANT });
-    } catch (e) {}
+    /* generate_lead · 메타 Lead 는 상담 신청이 DB(leads)에 저장된 뒤 lib/leadSubmit.ts 가 한 번만 보낸다(시트 응답 시점이 아님) */
     wrap.innerHTML = '<div class="tg-done" role="status"><b>무료 진단 신청이 접수되었습니다.</b><span>신청 후 1-2일 내 담당자가 연락드립니다.<br>감사합니다.</span></div>';
   }
 
@@ -2809,6 +2806,13 @@ function toggleFaq(el) {
     r += ' / 랜딩: ' + VARIANT;
     routeEl.value = r;
     routeAtSubmit = base;
+
+    /* 상담 신청을 DB(leads)에 저장 — 유입 경로(최초·마지막)는 자동으로 붙는다. 시트 전송과는 별개이며 실패해도 폼 동작은 그대로 */
+    try {
+      if (window.__tgcLead && window.__tgcLead.submitForm) {
+        window.__tgcLead.submitForm(form, { formSource: FORM_SOURCE, extraNames: ['type', 'typeFinal', 'area', 'concern', 'route'], eventParams: { landing_variant: VARIANT } });
+      }
+    } catch (err) {}
 
     sending = true;
     btn.disabled = true;

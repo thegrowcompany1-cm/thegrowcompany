@@ -2611,10 +2611,13 @@ ${WT_TEASER_HTML}
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'form_submit', { form_source: '위탁상담2' });
     }
-    /* 메타 픽셀 Lead — 이 페이지에 픽셀이 매핑된 경우에만 전송된다 */
-    if (typeof window.__tgcFbTrack === 'function') {
-      window.__tgcFbTrack('Lead', { content_name: '위탁상담2' });
-    }
+    /* 상담 신청을 DB(leads)에 저장 — 유입 경로(최초·마지막)는 자동으로 붙고, 메타 Lead·GA4 generate_lead 는
+       저장이 성공했을 때만 한 번 전송된다(제출 시점 Lead 는 제거). 시트 전송과는 별개이며 실패해도 폼 동작은 그대로. */
+    try {
+      if (window.__tgcLead && window.__tgcLead.submitForm) {
+        window.__tgcLead.submitForm(this, { formSource: '위탁상담2', extraNames: ['type', 'typeFinal', 'route'] });
+      }
+    } catch (err) {}
 
     setTimeout(function () {
       alert('정상적으로 접수되었습니다. 감사합니다 :)');

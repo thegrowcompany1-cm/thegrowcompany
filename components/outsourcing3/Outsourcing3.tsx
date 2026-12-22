@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Image from "next/image";
+import { submitFormLead } from "@/lib/leadSubmit";
 
 const FORM_ACTION =
   "https://script.google.com/macros/s/AKfycbyTIVLMDS-DQjOZ1fIP9DbzJ2NONxyn6mdjEik1_ZG31XB9TVO0Y5_odvFwO1M0AcJ21Q/exec";
@@ -184,11 +185,7 @@ function ApplyForm() {
     sendingRef.current = false;
     clearTimer();
     ga("form_submit_success");
-    ga("generate_lead");
-    try {
-      const fb = (window as unknown as { __tgcFbTrack?: (ev: string, d: Record<string, unknown>) => void }).__tgcFbTrack;
-      if (typeof fb === "function") fb("Lead", { content_name: FORM_SOURCE, landing_variant: VARIANT });
-    } catch {}
+    // GA4 generate_lead · 메타 Lead 는 상담 신청이 DB 에 저장된 뒤 lib/leadSubmit.ts 가 한 번만 보낸다 (시트 응답 시점이 아님)
     setDone(true);
   };
   const finishFail = () => {
@@ -256,6 +253,13 @@ function ApplyForm() {
     if (concern) r += ` / 고민: ${concern}`;
     r += ` / 랜딩: ${VARIANT}`;
     set("route", r);
+
+    // 시트 전송과 별개로 같은 신청을 DB(leads)에 저장한다. 유입 경로(최초·마지막)는 자동으로 붙는다
+    void submitFormLead(form, {
+      formSource: FORM_SOURCE,
+      extraNames: ["type", "typeFinal", "area", "concern", "route"],
+      eventParams: { landing_variant: VARIANT },
+    });
 
     sendingRef.current = true;
     clearTimer();
