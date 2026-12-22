@@ -100,7 +100,7 @@ const organizationSchema = {
   },
   sameAs: [
     "https://www.instagram.com/thegrow.company/",
-    "https://www.youtube.com/@fitnessgrowlab",
+    "https://www.youtube.com/channel/UCEao-xnVVfb3W3f3X_eARQw",
   ],
 };
 

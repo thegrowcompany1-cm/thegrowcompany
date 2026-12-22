@@ -9,7 +9,7 @@ import AuthNav from "./AuthNav";
 // SNS 링크
 const INSTAGRAM_URL =
   "https://www.instagram.com/thegrow.company?igsh=MWZrdGQ1ZmUydnlwdw==";
-const YOUTUBE_URL = "https://youtube.com/@thegrow_tv?si=4eppQE7HZjAPcwpz";
+const YOUTUBE_URL = "https://www.youtube.com/channel/UCEao-xnVVfb3W3f3X_eARQw";
 
 // 외부 라이브러리 없이 인라인 SVG (currentColor 상속 → 텍스트 색/hover 색 그대로 따라감)
 function InstagramIcon({ className }: { className?: string }) {
