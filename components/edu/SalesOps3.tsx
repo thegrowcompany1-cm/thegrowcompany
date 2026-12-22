@@ -648,7 +648,7 @@ export default function SalesOps3() {
                 {SO_TIME.replace(/~/g, "–")}
               </p>
               <p className="so3-tk-p">
-                {PLACE_SHORT} (부산 YWCA)
+                {PLACE_SHORT} (회의실닷컴 2층)
               </p>
               <p className="so3-tk-n">
                 4시간 집중 교육

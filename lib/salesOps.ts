@@ -14,7 +14,7 @@ export const SO_DATE = "2027.01.23(토)"; // 2기 (1기: 2026.11.21 서울 당�
 /** 시간 — 확정 */
 export const SO_TIME = "13:00~17:00";
 /** 장소 — 신청 포스터(public/edu/sales-ops/poster.jpg)에 기재된 내용 */
-export const SO_PLACE: string | Pending = "부산 동구 중앙대로 298 (부산 YWCA 2층)";
+export const SO_PLACE: string | Pending = "부산 연제구 월드컵대로 190 (회의실닷컴 2층)";
 /** 정원 — 화면에는 표시하지 않는다(2026-10-27 희소성 이유로 제거). 서버의 매진 판정(lib/seminarSeats.ts)에만 쓴다 */
 export const SO_CAPACITY: number | Pending = 100;
 /** 정상가 (원) — products 의 sales-ops 가격과 같아야 한다 (서버가 DB 가격으로 금액을 검증한다) */
