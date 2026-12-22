@@ -8,11 +8,12 @@ const TABS = [
   { key: "members", label: "회원 현황", href: "/admin" },
   { key: "ga", label: "GA 분석", href: "/admin/ga" },
   { key: "notify", label: "오픈 알림", href: "/admin/notify" },
+  { key: "leads", label: "유입·상담", href: "/admin/leads" },
 ] as const;
 
 export default function AdminTabs({ active }: { active: (typeof TABS)[number]["key"] }) {
   return (
-    <nav aria-label="관리자 메뉴" className="mb-6 flex gap-1 border-b border-white/10">
+    <nav aria-label="관리자 메뉴" className="mb-6 flex gap-1 overflow-x-auto border-b border-white/10">
       {TABS.map((t) => {
         const on = t.key === active;
         return (
@@ -21,7 +22,7 @@ export default function AdminTabs({ active }: { active: (typeof TABS)[number]["k
             href={t.href}
             aria-current={on ? "page" : undefined}
             className={
-              "-mb-px border-b-2 px-4 py-3 text-sm font-bold transition-colors " +
+              "-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-bold transition-colors " +
               (on ? "border-[#22B573] text-white" : "border-transparent text-gray-400 hover:text-white")
             }
           >
