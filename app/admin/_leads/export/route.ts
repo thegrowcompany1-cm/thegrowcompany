@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// 상담 신청 + 유입 경로 CSV — /admin/leads/export?range=today|7d|30d|custom[&from=&to=]
+// [숨김] 상담 신청 + 유입 경로 CSV — 예전 /admin/leads/export (private folder 라 404)
 //
 //  · 페이지와 같은 권한 검사(getAdminContext). null 이면 404 로 존재를 숨긴다.
 //  · 화면과 같은 loadLeads() 를 쓴다. CSV 에는 연락처·이메일 전체가 들어간다(다운로드한 파일은 관리 책임이 있다).

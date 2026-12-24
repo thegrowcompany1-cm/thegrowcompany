@@ -1,5 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// 관리자 — 유입·상담 (/admin/leads)
+// [숨김] 관리자 — 유입·상담 (예전 /admin/leads)
+//  · 폴더 이름이 _ 로 시작하는 private folder 라 라우팅되지 않는다 → /admin/leads 는 404.
+//    상담 신청의 DB 저장을 끄면서 숨겼다(코드는 보관). 되살리려면 폴더 이름의 _ 를 빼고 AdminTabs 에 탭을 다시 넣는다.
 //
 //  · 서버 컴포넌트. 접근 제어는 requireAdmin() 한 줄(ADMIN_EMAILS) — 권한이 없으면 404.
 //  · 1차는 보기 전용: 채널별 방문·문의·전환율 / 캠페인별 문의 / 고객별 최초·마지막 유입 + CSV.
@@ -75,7 +77,7 @@ export default async function LeadsAdminPage({
           <h1 className="text-2xl font-black sm:text-3xl">관리자 대시보드</h1>
           <p className="mt-1.5 text-sm text-gray-400">{ctx.email} · 모든 시각은 KST 기준입니다</p>
         </header>
-        <AdminTabs active="leads" />
+        <AdminTabs active="notify" />
 
         {!ctx.usingServiceRole && (
           <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-200">
