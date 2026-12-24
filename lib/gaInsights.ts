@@ -36,32 +36,32 @@ function worst(rows: LandingRow[]): LandingRow | null {
 }
 
 /** 랜딩 성과 한 줄 코멘트. label 은 "랜딩" / "자연검색 랜딩" / "AI 유입 랜딩" 처럼 앞에 붙는 말 */
-export function landingInsight(rows: LandingRow[], label = "랜딩"): string | null {
+export function landingInsight(rows: LandingRow[], label = "페이지"): string | null {
   if (!rows.length) return null;
   const w = worst(rows);
-  if (!w) return `${label}: 세션 ${MIN_SESSIONS} 이상인 페이지가 아직 없어 판정하지 않습니다 (표본 적음)`;
+  if (!w) return `${label}: 방문 ${MIN_SESSIONS}건 이상인 페이지가 아직 없어 판정하지 않습니다 (표본 적음)`;
   if (judgeLanding(w.avgEngagementSec, w.sessions) === "bad") {
-    return `${label} 중 ${w.landing} 평균 참여 ${sec(w.avgEngagementSec)} — 상단 카피 점검 필요`;
+    return `${label} 중 ${w.landing} 평균 머문 시간 ${sec(w.avgEngagementSec)} — 첫 화면 문구 점검 필요`;
   }
   if (w.avgEngagementSec < GOOD_SEC) {
-    return `${label} 중 ${w.landing} 평균 참여 ${sec(w.avgEngagementSec)}로 가장 짧습니다 — 20초 이상을 목표로 첫 화면 이후 흐름 점검`;
+    return `${label} 중 ${w.landing} 평균 머문 시간 ${sec(w.avgEngagementSec)}로 가장 짧습니다 — 20초 이상을 목표로 첫 화면 이후 흐름 점검`;
   }
-  return `${label}: 표본이 충분한 페이지는 모두 평균 참여 ${GOOD_SEC}초 이상입니다`;
+  return `${label}: 표본이 충분한 페이지는 모두 평균 ${GOOD_SEC}초 이상 머뭅니다`;
 }
 
 /** 서치콘솔 한 줄 코멘트 */
 export function searchInsight(opps: GscRow[]): string | null {
-  if (!opps.length) return "기회 키워드(노출 50 이상 · 4~15위)가 아직 없습니다";
+  if (!opps.length) return "손볼 만한 검색어(노출 50 이상 · 4~15위)가 아직 없습니다";
   const top = opps[0];
-  return `기회 키워드 ${opps.length}개 — '${top.key}' (노출 ${top.impressions.toLocaleString("ko-KR")}, 평균 ${top.position.toFixed(1)}위)부터 제목·본문 보강을 권장`;
+  return `손볼 만한 검색어 ${opps.length}개 — '${top.key}' (노출 ${top.impressions.toLocaleString("ko-KR")}, 평균 ${top.position.toFixed(1)}위)부터 제목·본문 보강을 권장`;
 }
 
 /** AI 검색 유입 한 줄 코멘트 */
 export function aiInsight(sources: AiSourceRow[]): string | null {
   const total = sources.reduce((s, r) => s + r.sessions, 0);
-  if (!total) return "AI 검색에서 들어온 세션이 아직 없습니다 — FAQ·답변형 문장을 늘리면 인용 가능성이 올라갑니다";
+  if (!total) return "AI 검색에서 들어온 방문이 아직 없습니다 — FAQ·답변형 문장을 늘리면 인용 가능성이 올라갑니다";
   const top = [...sources].sort((a, b) => b.sessions - a.sessions)[0];
-  return `AI 유입 ${total.toLocaleString("ko-KR")}세션 — 가장 많은 소스는 ${top.source} (${top.sessions.toLocaleString("ko-KR")}세션, 참여율 ${(top.engagementRate * 100).toFixed(0)}%)`;
+  return `AI 검색 유입 ${total.toLocaleString("ko-KR")}방문 — 가장 많은 곳은 ${top.source} (${top.sessions.toLocaleString("ko-KR")}방문, 관심 비율 ${(top.engagementRate * 100).toFixed(0)}%)`;
 }
 
 export type ChannelCompareRow = {

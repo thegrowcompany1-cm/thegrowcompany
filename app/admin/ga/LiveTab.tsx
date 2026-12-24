@@ -96,7 +96,7 @@ function Elapsed({ iso, skew }: { iso: string; skew: number }) {
 function LiveTabImpl() {
   const active = useTabActive();
 
-  // ── GA4 실시간 (60초 갱신 · SummaryStrip 과 같은 요청을 공유) ──
+  // ── GA4 실시간 (60초 갱신) ──
   const rtRes = useGaData<Realtime>("/api/admin/ga/realtime", { staleMs: 20_000, pollMs: GA_RT_MS, active, netMsg: "네트워크 오류로 실시간 데이터를 불러오지 못했습니다." });
   const rt = rtRes.data;
   const rtErr = rtRes.error;

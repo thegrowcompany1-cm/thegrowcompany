@@ -1,13 +1,13 @@
 "use client";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 마케팅 인사이트 대시보드 (클라이언트)
+// GA 분석 (클라이언트) — GA·서치콘솔만 줄 수 있는 것만 남긴 4탭
 //
-//  · 상단: 기간 선택(프리셋 + 달력) · 직전 기간 비교. KPI 카드 5개(요약)는 "대시보드" 탭에서만, 일별 추이 차트는 "일별" 탭에서만 보인다.
-//    선택한 기간은 URL 쿼리(?from=YYYY-MM-DD&to=YYYY-MM-DD&compare=1)에 저장돼 새로고침·링크 공유에도 유지된다.
+//  · 광고비·광고 성과는 /admin 홈(메타 광고)에서 본다. 여기는 실시간 방문자, 검색어, 검색·AI 유입, 페이지 안 이탈 지점, 주간 리포트.
+//  · 상단: 기간 선택(프리셋 + 달력). 선택한 기간은 URL 쿼리(?from=YYYY-MM-DD&to=YYYY-MM-DD)에 저장돼 새로고침·링크 공유에도 유지된다.
 //    기간을 바꿀 때마다 history 에 쌓으므로 브라우저 뒤로가기로 이전 기간으로 돌아온다.
-//  · 탭: 대시보드 / 실시간 방문자 / 일별 / 랜딩 성과 / 검색·SEO / AI 유입(AEO) / 채널 비교 / 주간 리포트 — 모두 같은 기간을 쓴다.
-//  · 모든 날짜 경계는 KST. 기간 리포트는 /api/admin/ga/report 한 번으로 받아 탭이 나눠 쓴다.
+//  · 탭: 실시간 방문자 / 검색·유입 / 섹션 도달·이탈 / 주간 리포트. 실시간·주간 리포트는 기간과 무관하다.
+//  · 모든 날짜 경계는 KST. "검색·유입" 탭을 열 때만 /api/admin/ga/report 를 부른다.
 //  · 방문한 탭은 언마운트하지 않고 유지한다(KeepAlive) — 비활성 탭은 폴링·타이머를 멈추고, 다시 열면 캐시로 즉시 보인다.
 //  · 기간을 바꾸면 새 데이터가 올 때까지 이전 데이터를 그대로 두고 "이전 기간 데이터"임을 표시한다 (화면이 비지 않는다).
 //  · 서버 데이터는 useGaData(요청 합치기·짧은 캐시)로 받는다. 캐시는 관리자 계정(scope)별로 분리된다. CSS 클래스 접두사 ga-.
@@ -17,22 +17,18 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { parseRange, presetRange, rangeLength, todayKst, weekdayKo } from "@/lib/gaRange";
 import type { ReportPayload } from "@/lib/gaTypes";
-import { AiTab, ChannelTab, DailyTab, LandingTab, SearchTab } from "./DataTabs";
+import { AiTab, SearchTab } from "./DataTabs";
+import LandingFunnel from "./LandingFunnel";
 import LiveTab from "./LiveTab";
 import WeeklyTab from "./WeeklyTab";
 import RangePicker from "./RangePicker";
-import SummaryStrip from "./SummaryStrip";
 import { ErrBox, GA_STYLE, KeepAlive, ReportSkeleton } from "./ga-shared";
 import { setGaScope, useGaData } from "./useGaData";
 
 const TABS = [
-  { key: "dashboard", label: "대시보드" },
   { key: "live", label: "실시간 방문자" },
-  { key: "daily", label: "일별" },
-  { key: "landing", label: "랜딩 성과" },
-  { key: "search", label: "검색·SEO" },
-  { key: "ai", label: "AI 유입(AEO)" },
-  { key: "channel", label: "채널 비교" },
+  { key: "search", label: "검색·유입" },
+  { key: "funnel", label: "섹션 도달·이탈" },
   { key: "weekly", label: "주간 리포트" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
@@ -54,18 +50,16 @@ export default function GaDashboard({ scope }: { scope: string }) {
   const parsed = parseRange({ from: sp.get("from"), to: sp.get("to") }, today);
   const urlInvalid = !parsed.ok;
   const { from, to } = parsed.ok ? parsed : presetRange("last28", today);
-  const compare = sp.get("compare") === "1";
 
   const go = useCallback(
-    (f: string, t: string, cmp: boolean) => {
+    (f: string, t: string) => {
       const q = new URLSearchParams({ from: f, to: t });
-      if (cmp) q.set("compare", "1");
       router.push(`${pathname}?${q.toString()}`, { scroll: false });
     },
     [router, pathname],
   );
 
-  const [tab, setTab] = useState<TabKey>(() => (TABS.some((t) => t.key === sp.get("tab")) ? (sp.get("tab") as TabKey) : "dashboard"));
+  const [tab, setTab] = useState<TabKey>(() => (TABS.some((t) => t.key === sp.get("tab")) ? (sp.get("tab") as TabKey) : "live"));
   // 한 번이라도 열어 본 탭 — 이 탭들만 마운트해 두고 숨긴다
   const [visited, setVisited] = useState<ReadonlySet<TabKey>>(() => new Set([tab]));
   const tabRef = useRef<TabKey>(tab);
@@ -90,7 +84,8 @@ export default function GaDashboard({ scope }: { scope: string }) {
   }, []);
 
   // 기간 리포트 — 같은 기간·비교는 캐시를 재사용하고, 기간이 바뀌면 새 응답이 올 때까지 이전 응답을 유지한다
-  const reportUrl = `/api/admin/ga/report?from=${from}&to=${to}${compare ? "&compare=1" : ""}`;
+  // 기간 리포트는 "검색·유입" 탭을 열었을 때만 불러온다 (다른 탭은 이 데이터가 필요 없다)
+  const reportUrl = visited.has("search") ? `/api/admin/ga/report?from=${from}&to=${to}` : null;
   const rep = useGaData<ReportPayload>(reportUrl, { staleMs: 2 * 60_000, keepPrevious: true, netMsg: "네트워크 오류로 리포트를 불러오지 못했습니다." });
   const repErr = rep.error;
   // 새 기간 요청이 실패했는데 보여줄 것이 이전 기간 데이터뿐이면 오해를 막기 위해 숨긴다
@@ -402,23 +397,18 @@ export default function GaDashboard({ scope }: { scope: string }) {
   }, []);
 
   // 기간 리포트를 쓰는 화면(대시보드·분석 탭)에서만 기간 안내를 보인다 — 실시간·주간 리포트는 기간과 무관
-  const periodTab = tab !== "live" && tab !== "weekly";
-
-  const pickDay = useCallback((day: string) => go(day, day, compare), [go, compare]);
+  const periodTab = tab === "search" || tab === "funnel";
 
   // 탭별 본문. 리포트가 필요한 탭은 리포트가 아직 한 번도 오지 않았을 때만 자리표시를 보여 준다.
   const content = (k: TabKey): ReactNode => {
     if (k === "live") return <LiveTab />;
     if (k === "weekly") return <WeeklyTab />;
-    if (k === "dashboard") return <SummaryStrip report={report} compare={compare} loading={switching} from={from} to={to} />;
+    if (k === "funnel") return <LandingFunnel from={from} to={to} />;
     if (!report) return repErr ? null : <ReportSkeleton />;
     return (
       <div className={"ga-data" + (switching ? " is-stale" : "")} aria-busy={switching}>
-        {k === "daily" && <DailyTab report={report} onPickDay={pickDay} />}
-        {k === "landing" && <LandingTab report={report} from={report.from} to={report.to} />}
-        {k === "search" && <SearchTab report={report} from={report.from} to={report.to} />}
-        {k === "ai" && <AiTab report={report} />}
-        {k === "channel" && <ChannelTab report={report} />}
+        <SearchTab report={report} from={report.from} to={report.to} />
+        <AiTab report={report} />
       </div>
     );
   };
@@ -428,7 +418,7 @@ export default function GaDashboard({ scope }: { scope: string }) {
       <style dangerouslySetInnerHTML={{ __html: GA_STYLE }} />
 
       <div className={"ga-sticky" + (stuck ? " is-stuck" : "")} ref={stickyRef}>
-        <RangePicker from={from} to={to} onChange={(f, t) => go(f, t, compare)} />
+        <RangePicker from={from} to={to} onChange={(f, t) => go(f, t)} />
         <div className="ga-tabbar">
           <div className="ga-tabs" role="tablist" aria-label="분석 항목" ref={tabsRef}>
             <span className="ga-tab-ind" ref={indRef} aria-hidden="true">
@@ -447,16 +437,7 @@ export default function GaDashboard({ scope }: { scope: string }) {
       </div>
 
       <div className="ga-opts">
-        <label className="ga-check">
-          <input type="checkbox" checked={compare} onChange={(e) => go(from, to, e.target.checked)} />
-          이전 기간과 비교
-        </label>
         <span className="ga-period-m">{periodText(from, to)}</span>
-        {compare && report?.prev && (
-          <span className="ga-sub">
-            비교 기간 {report.prev.from === report.prev.to ? report.prev.from : `${report.prev.from} ~ ${report.prev.to}`}
-          </span>
-        )}
       </div>
 
       {urlInvalid && (
@@ -475,7 +456,7 @@ export default function GaDashboard({ scope }: { scope: string }) {
         </p>
       )}
 
-      {repErr && (
+      {repErr && tab === "search" && (
         <div style={{ marginBottom: 14 }}>
           <ErrBox title={repErr.code === "PERMISSION_DENIED" ? "접근 권한 오류" : "리포트를 불러오지 못했습니다"} err={repErr} />
         </div>
@@ -492,10 +473,10 @@ export default function GaDashboard({ scope }: { scope: string }) {
       </div>
 
       <p className="ga-note">
-        기간 리포트는 GA 집계 특성상 최대 24~48시간 지연될 수 있음
+        검색·유입 숫자는 구글 애널리틱스 집계 특성상 최대 24~48시간 늦게 반영될 수 있음
         {rep.at ? ` · 서버 캐시 ${report?.includesToday ? 5 : 10}분 (조회 ${new Date(report?.cachedAt ?? rep.at).toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false })})` : ""}
-        {" · 서치콘솔은 약 2~3일 지연, 1시간 캐시"}
-        {" · 자체 방문 추적은 /admin 과 봇을 제외한 익명 통계입니다"}
+        {" · 서치콘솔은 약 2~3일 늦고 1시간 캐시"}
+        {" · 섹션 도달·이탈은 자체 방문 추적(관리자 화면·봇 제외, 익명)입니다"}
         {" · 모든 날짜는 KST 기준"}
       </p>
     </div>

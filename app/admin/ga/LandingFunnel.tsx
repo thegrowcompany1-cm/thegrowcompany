@@ -1,7 +1,7 @@
 "use client";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 랜딩 성과 탭 — 랜딩별 섹션 도달 퍼널 / 이탈 지점 Top
+// 섹션 도달·이탈 탭 — 페이지별로 어디까지 읽었는지(섹션 도달) / 어디서 떠났는지(이탈 지점 Top)
 //  · 자체 방문 추적(/api/admin/track) 데이터를 기간(from~to) 기준으로 집계한다 (실시간 탭에서 옮김).
 //  · 이탈 지점은 60초마다 갱신한다. 탭을 떠나면(언마운트) interval·요청을 정리한다.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -51,13 +51,13 @@ export default function LandingFunnel({ from, to, pick: extPick, onPick }: { fro
   // 선택한 구간(섹션) — 랜딩이 바뀌면 자동으로 해제된다
   const [selSt, setSelSt] = useState<{ path: string; sec: string } | null>(null);
   const active = useTabActive();
-  const listRes = useGaData<FunnelRes>(funnelUrl(from, to), { staleMs: 60_000, keepPrevious: true, netMsg: "퍼널을 불러오지 못했습니다." });
+  const listRes = useGaData<FunnelRes>(funnelUrl(from, to), { staleMs: 60_000, keepPrevious: true, netMsg: "섹션 도달 데이터를 불러오지 못했습니다." });
   const paths = listRes.data?.paths;
   const funnelPath = pick || paths?.[0]?.path || "";
   const detailRes = useGaData<FunnelRes>(funnelPath ? funnelUrl(from, to, funnelPath) : null, {
     staleMs: 60_000,
     keepPrevious: true,
-    netMsg: "퍼널을 불러오지 못했습니다.",
+    netMsg: "섹션 도달 데이터를 불러오지 못했습니다.",
   });
   const funnel = detailRes.data;
   const funnelErr = detailRes.error ?? listRes.error;
@@ -82,9 +82,9 @@ export default function LandingFunnel({ from, to, pick: extPick, onPick }: { fro
   const notReady = [funnelErr, exitsErr].find((e) => e?.code === "TRACK_NOT_READY") ?? null;
 
   const funnelInsight = drop
-    ? `${secLabel(drop.from)} → ${secLabel(drop.to)} 구간에서 ${(drop.drop * 100).toFixed(0)}%p 이탈 — 가장 많이 떨어지는 지점입니다`
+    ? `${secLabel(drop.from)} → ${secLabel(drop.to)} 구간에서 ${(drop.drop * 100).toFixed(0)}%p 이탈 — 가장 많이 떠나는 지점입니다`
     : funnel?.rows && funnel.rows.length
-      ? "섹션 사이에 뚜렷한 이탈 구간이 없습니다"
+      ? "섹션 사이에 뚜렷하게 떠나는 구간이 없습니다"
       : null;
 
   return (
@@ -97,17 +97,17 @@ export default function LandingFunnel({ from, to, pick: extPick, onPick }: { fro
       {!notReady && (
         <>
           {/* ── 섹션 도달 퍼널 ───────────────────────────────────────── */}
-          <section className="ga-card" aria-label="섹션 도달 퍼널">
+          <section className="ga-card" aria-label="섹션 도달">
             <div className="ga-row">
-              <h2 className="ga-h" style={{ margin: 0 }}>랜딩 섹션 도달 퍼널 <span className="ga-sub">· {periodLabel}</span></h2>
+              <h2 className="ga-h" style={{ margin: 0 }}>페이지 안에서 어디까지 읽었나 <span className="ga-sub">· {periodLabel}</span></h2>
               <span className="ga-fsel">
-                <select className="ga-select" aria-label="랜딩 선택" value={funnelPath} onChange={(e) => setPick(e.target.value)}>
+                <select className="ga-select" aria-label="페이지 선택" value={funnelPath} onChange={(e) => setPick(e.target.value)}>
                   {pathList.map((p) => (
                     <option key={p.path} value={p.path}>{p.path}</option>
                   ))}
                 </select>
                 {pathList.find((p) => p.path === funnelPath) && (
-                  <span className="ga-sub">세션 {num(pathList.find((p) => p.path === funnelPath)!.sessions)}</span>
+                  <span className="ga-sub">방문 {num(pathList.find((p) => p.path === funnelPath)!.sessions)}</span>
                 )}
                 {settling && <span className="ga-sub ga-loading" role="status">불러오는 중</span>}
               </span>
@@ -117,9 +117,10 @@ export default function LandingFunnel({ from, to, pick: extPick, onPick }: { fro
                 {SECTION_TRACK_FIX_DATE.replace(/-/g, ".")} 이전 데이터는 화면 높이의 2배가 넘는 긴 섹션이 과소 기록됐습니다 — 이 날짜 이전을 포함한 기간의 긴 섹션(신청 폼 등) 수치는 실제보다 낮게 보일 수 있습니다.
               </p>
             )}
+            <p className="ga-sub" style={{ margin: "0 0 8px" }}>줄마다 그 구간까지 내려가서 본 방문의 수와 비율입니다. 숫자가 갑자기 줄어드는 곳이 방문자가 떠나는 지점입니다.</p>
             <Insight text={settling ? null : funnelInsight} />
             {funnelErr && !funnel && !(paths && paths.length) ? (
-              funnelErr.code === "TRACK_NOT_READY" ? null : <ErrBox title="퍼널을 불러오지 못했습니다" err={funnelErr} />
+              funnelErr.code === "TRACK_NOT_READY" ? null : <ErrBox title="섹션 도달 데이터를 불러오지 못했습니다" err={funnelErr} />
             ) : paths && paths.length === 0 ? (
               <Empty hint="방문이 생기면 이 기간 안에서 집계됩니다">추적된 랜딩 방문이 아직 없습니다</Empty>
             ) : !funnel || (settling && !funnel.rows?.length) ? (
@@ -132,7 +133,7 @@ export default function LandingFunnel({ from, to, pick: extPick, onPick }: { fro
                 aria-busy={settling}
               >
                 {funnel.totalSessions !== undefined && funnel.totalSessions < FUNNEL_MIN && (
-                  <p><span className="ga-warnbadge">표본 적음 ({num(funnel.totalSessions)}세션) — 판단 보류 권장</span></p>
+                  <p><span className="ga-warnbadge">표본 적음 ({num(funnel.totalSessions)}방문) — 판단 보류 권장</span></p>
                 )}
                 {funnel.rows.map((r, i) => {
                   const prev = i > 0 ? funnel.rows![i - 1].rate : null;
@@ -157,7 +158,7 @@ export default function LandingFunnel({ from, to, pick: extPick, onPick }: { fro
                       <span className="ga-fbar-name" title={r.section}>{TRACK_SECTION_LABEL[r.section] ?? r.section}</span>
                       <span className="ga-fbar-track"><i style={{ width: `${Math.max(2, r.rate * 100)}%` }} /></span>
                       <span className="ga-fbar-r">
-                        <span className="ga-fbar-v" title={`직접 기록 ${num(r.direct)}명 (이 섹션을 직접 본 것으로 기록된 세션)`}>도달 {num(r.sessions)}명 · {Math.round(r.rate * 100)}%</span>
+                        <span className="ga-fbar-v" title={`직접 기록 ${num(r.direct)}명 (이 섹션을 직접 본 것으로 기록된 방문)`}>도달 {num(r.sessions)}명 · {Math.round(r.rate * 100)}%</span>
                         <span className="ga-fbar-d" title="직전 섹션 대비">
                           {dr === null ? "–" : dr > 0 ? `−${(dr * 100).toFixed(0)}%p` : dr < 0 ? `+${(-dr * 100).toFixed(0)}%p` : "0%p"}
                         </span>
@@ -188,7 +189,7 @@ export default function LandingFunnel({ from, to, pick: extPick, onPick }: { fro
                     </div>
                   </div>
                 )}
-                <p className="ga-sub">기준: 이 랜딩에 들어온 {num(funnel.totalSessions ?? 0)}세션 중 그 섹션 또는 그보다 뒤 섹션을 본 세션 (섹션은 절반 또는 화면 절반 이상 보였을 때 기록) · 빨강 = 직전 대비 가장 크게 떨어진 구간 · 주황 = 20%p 이상 하락 · 구간을 누르면 상세와 이탈 지점 표가 연결됩니다</p>
+                <p className="ga-sub">기준: 이 페이지에 들어온 {num(funnel.totalSessions ?? 0)}방문 중 그 섹션 또는 그보다 뒤 섹션을 본 방문 (섹션은 절반 또는 화면 절반 이상 보였을 때 기록) · 빨강 = 직전 대비 가장 크게 떨어진 구간 · 주황 = 20%p 이상 하락 · 구간을 누르면 상세와 이탈 지점 표가 연결됩니다</p>
               </div>
             )}
           </section>
@@ -201,12 +202,12 @@ export default function LandingFunnel({ from, to, pick: extPick, onPick }: { fro
             ) : !exits ? (
               <Skel h={90} />
             ) : exits.top.length === 0 ? (
-              <Empty hint="방문자가 사이트를 떠나면 여기에 쌓입니다">이탈로 집계된 세션이 아직 없습니다</Empty>
+              <Empty hint="방문자가 사이트를 떠나면 여기에 쌓입니다">이탈로 집계된 방문이 아직 없습니다</Empty>
             ) : (
               <div className="ga-table-wrap">
                 <table className="ga-table">
                   <thead>
-                    <tr><th>페이지</th><th>마지막 섹션</th><th>이탈 세션</th><th>비율</th></tr>
+                    <tr><th>페이지</th><th>마지막 섹션</th><th>떠난 방문</th><th>비율</th></tr>
                   </thead>
                   <tbody>
                     {exits.top.map((r) => {
@@ -239,7 +240,7 @@ export default function LandingFunnel({ from, to, pick: extPick, onPick }: { fro
                             }
                           : {})}
                       >
-                        <td title={r.path}>{r.path}{linkable && <span className="ga-rowhint">퍼널 구간 보기 ›</span>}</td>
+                        <td title={r.path}>{r.path}{linkable && <span className="ga-rowhint">단계 보기 ›</span>}</td>
                         <td>{secLabel(r.section)}</td>
                         <td className="is-key"><BarNum value={r.count} max={maxExit} sum={sumExit} /></td>
                         <td>{exits.exited ? pct(r.count / exits.exited) : "-"}</td>
