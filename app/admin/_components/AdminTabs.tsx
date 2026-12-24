@@ -1,11 +1,12 @@
-// /admin 상단 탭 — 회원 현황 / GA 분석 / 오픈 알림
+// /admin 상단 탭 — 메타 광고 / 회원 현황 / GA 분석 / 오픈 알림 / 유입·상담
 // 서버 컴포넌트(링크만). 각 탭 페이지가 렌더 첫 줄에서 requireAdmin() 을 호출하므로
 // 이 링크가 보인다고 접근 권한이 생기는 것은 아니다.
 
 import Link from "next/link";
 
 const TABS = [
-  { key: "members", label: "회원 현황", href: "/admin" },
+  { key: "marketing", label: "메타 광고", href: "/admin" },
+  { key: "members", label: "회원 현황", href: "/admin/members" },
   { key: "ga", label: "GA 분석", href: "/admin/ga" },
   { key: "notify", label: "오픈 알림", href: "/admin/notify" },
   { key: "leads", label: "유입·상담", href: "/admin/leads" },
