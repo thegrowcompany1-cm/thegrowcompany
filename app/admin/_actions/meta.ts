@@ -22,7 +22,7 @@ export async function refreshMeta(input: MetaParams): Promise<RefreshResult> {
     from: str(input?.from),
     to: str(input?.to),
     account: str(input?.account),
-    trend: str(input?.trend),
+    month: str(input?.month),
   };
   const ov = await loadOverview(params);
   if (!ov.configured) return { ok: false, message: "메타 연동 설정이 없습니다." };

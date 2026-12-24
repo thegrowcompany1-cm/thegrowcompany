@@ -31,7 +31,7 @@ export async function GET(req: Request) {
     from: sp.get("from") ?? undefined,
     to: sp.get("to") ?? undefined,
     account: sp.get("account") ?? undefined,
-    trend: sp.get("trend") ?? undefined,
+    month: sp.get("month") ?? undefined,
   });
   if (!ov.configured) return new Response("메타 연동 설정이 없습니다.", { status: 400 });
   if (ov.issues.length && ov.fetchedAt === null) {

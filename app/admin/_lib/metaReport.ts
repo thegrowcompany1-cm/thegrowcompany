@@ -6,7 +6,7 @@ import {
   getAccount,
   getTotals,
   getTree,
-  getDaily,
+  getCampaignSeries,
   addMetrics,
   emptyMetrics,
   MetaError,
@@ -14,12 +14,15 @@ import {
   type MetaIssueKind,
   type Metrics,
   type TreeRow,
+  type SeriesRow,
 } from "./metaApi";
-import { resolveMetaPeriod, trendBuckets, addDays, type MetaPeriod } from "./metaPeriod";
+import { resolveMetaPeriod, addMonths, monthFirst, prevMonthFirst, type MetaPeriod } from "./metaPeriod";
+import { buildSheets, type Sheets } from "./metaSheets";
 import { kstDateKey } from "./format";
 
+const prevDay = (d: string) => new Date(Date.parse(d) - 86400000).toISOString().slice(0, 10);
+
 export type MetaIssue = { accountId?: string; kind: MetaIssueKind; message: string };
-export type TrendMode = "week" | "month";
 
 export type Overview =
   | { configured: false; missing: string[] }
@@ -27,7 +30,6 @@ export type Overview =
       configured: true;
       today: string;
       period: MetaPeriod;
-      mode: TrendMode;
       accounts: MetaAccount[];
       selected: string; // 계정 ID 또는 "all"
       included: MetaAccount[];
@@ -37,12 +39,12 @@ export type Overview =
       cur: Metrics;
       prev: Metrics;
       tree: TreeRow[];
-      trend: { label: string; from: string; m: Metrics }[];
+      sheets: Sheets;
       /** 가장 오래된 조회 시각(ms) — 새로고침 제한·표시용 */
       fetchedAt: number | null;
     };
 
-export type MetaParams = { range?: string; from?: string; to?: string; account?: string; trend?: string };
+export type MetaParams = { range?: string; from?: string; to?: string; account?: string; month?: string };
 
 export async function loadOverview(p: MetaParams): Promise<Overview> {
   const cfg = metaConfig();
@@ -50,7 +52,6 @@ export async function loadOverview(p: MetaParams): Promise<Overview> {
 
   const today = kstDateKey(new Date());
   const period = resolveMetaPeriod(p.range, p.from, p.to, today);
-  const mode: TrendMode = p.trend === "month" ? "month" : "week";
 
   const issues: MetaIssue[] = [];
   const addIssue = (accountId: string | undefined, e: unknown) => {
@@ -93,12 +94,18 @@ export async function loadOverview(p: MetaParams): Promise<Overview> {
   }
 
   // 3) 계정별 데이터
-  const buckets = trendBuckets(mode, today);
-  const trendSince = buckets[0].from;
+  // 주차별·월간 표용 캠페인 시계열: 일별은 전월 1일~오늘(요약 카드 비교용) + 선택한 달이 그보다 이전이면 그 달 전체, 월별은 최근 6개월
+  const thisFirst = monthFirst(today);
+  const pFirst = prevMonthFirst(today);
+  const wantMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(p.month ?? "") && (p.month as string) <= thisFirst.slice(0, 7) ? (p.month as string) : thisFirst.slice(0, 7);
+  const dailyRanges: [string, string][] = [[pFirst, today]];
+  if (wantMonth < pFirst.slice(0, 7)) dailyRanges.push([`${wantMonth}-01`, addMonths(`${wantMonth}-01`, 1) > today ? today : prevDay(addMonths(`${wantMonth}-01`, 1))]);
+  const monthlySince = addMonths(thisFirst, -5);
   let cur = emptyMetrics();
   let prev = emptyMetrics();
   const tree: TreeRow[] = [];
-  const dayMap = new Map<string, Metrics>();
+  const dailySeries: SeriesRow[] = [];
+  const monthlySeries: SeriesRow[] = [];
   let fetchedAt: number | null = null;
   const seen = (at: number) => {
     fetchedAt = fetchedAt === null ? at : Math.min(fetchedAt, at);
@@ -107,33 +114,29 @@ export async function loadOverview(p: MetaParams): Promise<Overview> {
   await Promise.all(
     included.map(async (a) => {
       try {
-        const [c, pv, t, d] = await Promise.all([
+        const [c, pv, t, d, mo] = await Promise.all([
           getTotals(a.id, period.from, period.to),
           getTotals(a.id, period.prevFrom, period.prevTo),
           getTree(a.id, period.from, period.to),
-          getDaily(a.id, trendSince, today),
+          Promise.all(dailyRanges.map(([f, t2]) => getCampaignSeries(a.id, f, t2, "1"))),
+          getCampaignSeries(a.id, monthlySince, today, "monthly"),
         ]);
         cur = addMetrics(cur, c.m);
         prev = addMetrics(prev, pv.m);
         tree.push(...t.rows);
-        for (const day of d.days) dayMap.set(day.date, addMetrics(dayMap.get(day.date) ?? emptyMetrics(), day.m));
-        [c.at, pv.at, t.at, d.at].forEach(seen);
+        for (const part of d) dailySeries.push(...part.rows);
+        monthlySeries.push(...mo.rows);
+        [c.at, pv.at, t.at, mo.at, ...d.map((x) => x.at)].forEach(seen);
       } catch (e) {
         addIssue(a.id, e);
       }
     }),
   );
 
-  const trend = buckets.map((b) => {
-    let m = emptyMetrics();
-    for (let d = b.from; d <= b.to && d <= today; d = addDays(d, 1)) {
-      const day = dayMap.get(d);
-      if (day) m = addMetrics(m, day);
-    }
-    return { label: b.label, from: b.from, m };
-  });
+  const keyed = (r: SeriesRow) => ({ key: `${r.accountId}:${r.campaignId}`, name: r.campaignName, date: r.date, m: r.m });
+  const sheets = buildSheets({ month: wantMonth, today, daily: dailySeries.map(keyed), monthly: monthlySeries.map(keyed) });
 
-  return { configured: true, today, period, mode, accounts, selected, included, currency, warnings, issues, cur, prev, tree, trend, fetchedAt };
+  return { configured: true, today, period, accounts, selected, included, currency, warnings, issues, cur, prev, tree, sheets, fetchedAt };
 }
 
 // ── 파생 지표 ───────────────────────────────────────────────────────────────

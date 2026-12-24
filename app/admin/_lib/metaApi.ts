@@ -249,3 +249,34 @@ const loadTree = unstable_cache(
   { revalidate: META_CACHE_SECONDS, tags: [META_CACHE_TAG] },
 );
 export const getTree = (accountId: string, since: string, until: string) => loadTree(accountId, since, until);
+
+// ── 캠페인별 시계열 (주차별·월간 표용) ──────────────────────────────────────
+export type SeriesRow = { accountId: string; campaignId: string; campaignName: string; date: string; m: Metrics };
+
+/** 캠페인 단위 일별(inc="1") 또는 월별(inc="monthly") 행. 월별 행의 date 는 그 달 1일. */
+const loadCampaignSeries = unstable_cache(
+  async (accountId: string, since: string, until: string, inc: "1" | "monthly"): Promise<{ rows: SeriesRow[]; at: number }> => {
+    const rows = await insights(accountId, {
+      level: "campaign",
+      fields: `campaign_id,campaign_name,${BASE_FIELDS}`,
+      time_increment: inc,
+      time_range: range(since, until),
+    });
+    return {
+      rows: rows
+        .filter((r) => r.date_start && r.campaign_id)
+        .map((r) => ({
+          accountId,
+          campaignId: r.campaign_id as string,
+          campaignName: r.campaign_name ?? (r.campaign_id as string),
+          date: r.date_start as string,
+          m: toMetrics(r),
+        })),
+      at: Date.now(),
+    };
+  },
+  ["meta-campaign-series-v1"],
+  { revalidate: META_CACHE_SECONDS, tags: [META_CACHE_TAG] },
+);
+export const getCampaignSeries = (accountId: string, since: string, until: string, inc: "1" | "monthly") =>
+  loadCampaignSeries(accountId, since, until, inc);
