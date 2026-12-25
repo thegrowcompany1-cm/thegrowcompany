@@ -1,19 +1,18 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// 관리자 홈 — 메타 광고 성과 (/admin)
+// 관리자 홈 — 사업별 광고비 · DB · CPA (/admin)
 //
 //  · 서버 컴포넌트. 접근 제어는 requireAdmin() 한 줄(ADMIN_EMAILS) — 권한이 없으면 404.
-//  · 데이터는 DB 가 아니라 메타 Marketing API 를 서버에서 직접 불러 Next 캐시(1시간)에 둔다. 토큰은 서버 밖으로 나가지 않는다.
-//  · 기간: ?range=thisweek|lastweek|thismonth|lastmonth|custom[&from=&to=] (KST, 주 시작 월요일), ?account=계정ID
-//  · 회원 현황은 /admin/members 로 옮겼다. 화면 본문은 _components/MetaDashboard.tsx.
+//  · 광고비는 메타 Marketing API(서버 직접 호출, 캐시 1시간), DB 수는 구글 시트 집계 웹앱(docs/apps-script/db-stats.gs).
+//  · 월 선택: ?month=YYYY-MM. 사업 분류는 lib/adBusinessMap.ts. 회원 현황은 /admin/members.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { Metadata } from "next";
 import { requireAdmin } from "./_lib/guard";
-import { loadOverview, type MetaParams } from "./_lib/metaReport";
-import MetaDashboard from "./_components/MetaDashboard";
+import { loadAdDashboard, type AdParams } from "./_lib/adDashboard";
+import AdDashboard from "./_components/AdDashboard";
 
 export const metadata: Metadata = {
-  title: { absolute: "메타 광고 | 관리자 | 더그로우컴퍼니" },
+  title: { absolute: "광고 · DB | 관리자 | 더그로우컴퍼니" },
   robots: { index: false, follow: false },
 };
 
@@ -22,7 +21,7 @@ const s = (v: string | string[] | undefined) => (typeof v === "string" ? v : und
 export default async function AdminHome({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireAdmin();
   const sp = await searchParams;
-  const params: MetaParams = { range: s(sp.range), from: s(sp.from), to: s(sp.to), account: s(sp.account), month: s(sp.month) };
-  const ov = await loadOverview(params);
-  return <MetaDashboard ov={ov} params={params} email={ctx.email} />;
+  const params: AdParams = { month: s(sp.month) };
+  const data = await loadAdDashboard(params);
+  return <AdDashboard data={data} params={params} email={ctx.email} />;
 }

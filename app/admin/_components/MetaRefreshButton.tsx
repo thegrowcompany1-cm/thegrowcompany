@@ -5,9 +5,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { refreshMeta } from "../_actions/meta";
-import type { MetaParams } from "../_lib/metaReport";
+import type { AdParams } from "../_lib/adDashboard";
 
-export default function MetaRefreshButton({ params, fetchedLabel }: { params: MetaParams; fetchedLabel: string }) {
+export default function MetaRefreshButton({ params, fetchedLabel }: { params: AdParams; fetchedLabel: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");

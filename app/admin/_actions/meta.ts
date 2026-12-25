@@ -6,29 +6,23 @@
 import { updateTag } from "next/cache";
 import { getAdminContext } from "../_lib/guard";
 import { META_CACHE_TAG } from "../_lib/metaApi";
-import { loadOverview, type MetaParams } from "../_lib/metaReport";
+import { loadAdDashboard, type AdParams } from "../_lib/adDashboard";
 
 export type RefreshResult = { ok: boolean; message: string };
 const COOLDOWN_MS = 60_000;
 
 const str = (v: unknown) => (typeof v === "string" ? v.slice(0, 40) : undefined);
 
-export async function refreshMeta(input: MetaParams): Promise<RefreshResult> {
+export async function refreshMeta(input: AdParams): Promise<RefreshResult> {
   const ctx = await getAdminContext();
   if (!ctx) return { ok: false, message: "권한이 없습니다." };
 
-  const params: MetaParams = {
-    range: str(input?.range),
-    from: str(input?.from),
-    to: str(input?.to),
-    account: str(input?.account),
-    month: str(input?.month),
-  };
-  const ov = await loadOverview(params);
-  if (!ov.configured) return { ok: false, message: "메타 연동 설정이 없습니다." };
+  const params: AdParams = { month: str(input?.month) };
+  const data = await loadAdDashboard(params);
+  if (!data.configured) return { ok: false, message: "메타 연동 설정이 없습니다." };
 
-  if (ov.fetchedAt !== null && Date.now() - ov.fetchedAt < COOLDOWN_MS) {
-    const wait = Math.ceil((COOLDOWN_MS - (Date.now() - ov.fetchedAt)) / 1000);
+  if (data.fetchedAt !== null && Date.now() - data.fetchedAt < COOLDOWN_MS) {
+    const wait = Math.ceil((COOLDOWN_MS - (Date.now() - data.fetchedAt)) / 1000);
     return { ok: false, message: `방금 조회한 데이터입니다. ${wait}초 뒤에 다시 눌러 주세요.` };
   }
   updateTag(META_CACHE_TAG);
