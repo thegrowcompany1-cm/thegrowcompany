@@ -1,6 +1,6 @@
 "use client";
 
-// 월별 추이 표 — CPA / 광고비 / DB 수 전환. 숫자는 서버가 계산해 넘기고 여기서는 보여 주기만 한다.
+// 월별 추이 표 — 광고비 / DB 수 / CPA 전환. 숫자는 서버가 계산해 넘기고 여기서는 보여 주기만 한다.
 
 import { useState } from "react";
 
@@ -10,11 +10,11 @@ export type TrendRow = { key: string; label: string; color: string; spend: numbe
 const won = (n: number) => Math.round(n).toLocaleString("ko-KR");
 
 export default function AdTrendTable({ months, rows, other, dbReady, partial }: { months: string[]; rows: TrendRow[]; other: number[] | null; dbReady: boolean; partial: boolean }) {
-  const [metric, setMetric] = useState<Metric>("cpa");
+  const [metric, setMetric] = useState<Metric>("spend");
   const n = months.length;
 
-  // 전체 = 사업 합 + 미분류 광고비 (DB 는 사업 합)
-  const totalSpend = months.map((_, i) => rows.reduce((a, r) => a + r.spend[i], 0) + (other?.[i] ?? 0));
+  // 전체 광고비 = 사업 합 + 미분류. DB 와 CPA 는 사업 합만으로 계산한다(미분류에는 짝이 되는 DB 가 없다).
+  const totalSpend = months.map((_, i) => rows.reduce((a, r) => a + r.spend[i], 0) + (metric === "cpa" ? 0 : (other?.[i] ?? 0)));
   const totalDb: (number | null)[] = months.map((_, i) => (dbReady ? rows.reduce((a, r) => a + (r.db[i] ?? 0), 0) : null));
 
   const cell = (spend: number, db: number | null): string => {
@@ -36,7 +36,7 @@ export default function AdTrendTable({ months, rows, other, dbReady, partial }: 
   const td = "whitespace-nowrap border-b border-[#EEF0F3] px-4 py-3.5 text-right text-[14px] tabular-nums";
   const note =
     metric === "cpa"
-      ? "단위: 원 · CPA = 그달 광고비 ÷ 그달 DB 수 · DB가 0건이면 -"
+      ? "단위: 원 · CPA = 그달 광고비 ÷ 그달 DB 수 · DB가 0건이면 - · 전체는 미분류 광고비 제외"
       : metric === "spend"
         ? "단위: 원 · 달러 계정은 날짜별 환율로 원화 환산 · 미분류 광고비 포함"
         : "단위: 건 · 구글 시트 기준";
@@ -46,9 +46,9 @@ export default function AdTrendTable({ months, rows, other, dbReady, partial }: 
       <div className="flex flex-wrap items-center justify-between gap-3 px-[22px] py-5">
         <h2 className="text-[17px] font-bold">월별 추이 · 최근 6개월</h2>
         <div className="flex rounded-[10px] bg-[#F4F5F7] p-[3px]" role="group" aria-label="표시할 지표">
-          {seg("cpa", "CPA")}
           {seg("spend", "광고비")}
           {seg("db", "DB 수")}
+          {seg("cpa", "CPA")}
         </div>
       </div>
       <div className="overflow-x-auto">

@@ -71,7 +71,9 @@ export default function AdDashboard({ data, params, email }: { data: AdData; par
   const totalSpend = spendSel.reduce((a, v) => a + v, 0) + d.otherSpend[sel];
   const totalUsd = d.businesses.reduce((a, b) => a + b.usd[sel], 0) + d.otherUsd[sel];
   const totalDb = dbReady ? d.businesses.reduce((a, b) => a + (b.db[sel] ?? 0), 0) : null;
-  const totalCpa = cpa(totalSpend, totalDb);
+  const unmapped = d.otherSpend[sel];
+  // CPA 는 사업 4개 광고비만으로 계산한다. 미분류 광고비에는 짝이 되는 DB 가 없다.
+  const totalCpa = cpa(totalSpend - unmapped, totalDb);
   const href = (m: string) => (m === d.today.slice(0, 7) ? "/admin" : `/admin?month=${m}`);
   const fetchedLabel = d.fetchedAt ? `마지막 조회 ${kstDateTime(new Date(d.fetchedAt))} · 1시간 캐시` : "아직 조회되지 않았습니다";
   const dash = <span className="text-[#B8BDC6]">-</span>;
@@ -155,6 +157,7 @@ export default function AdDashboard({ data, params, email }: { data: AdData; par
                 {won(totalSpend)}
                 <Unit>원</Unit>
               </p>
+              {unmapped > 0 && <p className="mt-1 text-[12px] text-[#B8BDC6]">미분류 {won(unmapped)}원 포함</p>}
             </div>
             <div>
               <p className="text-[13px] text-[#B8BDC6]">전체 DB</p>
@@ -196,21 +199,21 @@ export default function AdDashboard({ data, params, email }: { data: AdData; par
                     <h3 className="text-[17px] font-bold">{b.label}</h3>
                   </div>
                   <div>
-                    <p className="text-[12px] text-[#5B6270]">CPA</p>
+                    <p className="text-[12px] text-[#5B6270]">광고비</p>
                     <p className="mt-1 text-[28px] font-black">
-                      {c === null ? dash : won(c)}
-                      {c !== null && <span className="ml-0.5 text-[14px]">원</span>}
+                      {won(b.spend[sel])}
+                      <span className="ml-0.5 text-[14px]">원</span>
                     </p>
+                    {b.usd[sel] > 0 && <p className="mt-0.5 text-[12px] text-[#5B6270]">{usd(b.usd[sel])}</p>}
                   </div>
                   <div className="grid grid-cols-2 gap-3 border-t border-[#EEF0F3] pt-3.5">
                     <div>
-                      <p className="text-[12px] text-[#5B6270]">광고비</p>
-                      <p className="mt-1 text-[15px] font-bold">{won(b.spend[sel])}원</p>
-                      {b.usd[sel] > 0 && <p className="text-[11px] text-[#8A909B]">{usd(b.usd[sel])}</p>}
+                      <p className="text-[12px] text-[#5B6270]">DB 수</p>
+                      <p className="mt-1 text-[18px] font-bold">{db === null ? dash : `${db}건`}</p>
                     </div>
                     <div>
-                      <p className="text-[12px] text-[#5B6270]">DB</p>
-                      <p className="mt-1 text-[15px] font-bold">{db === null ? dash : `${db}건`}</p>
+                      <p className="text-[12px] text-[#5B6270]">CPA</p>
+                      <p className="mt-1 text-[18px] font-bold">{c === null ? dash : `${won(c)}원`}</p>
                     </div>
                   </div>
                 </div>

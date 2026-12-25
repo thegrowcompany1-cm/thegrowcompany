@@ -64,3 +64,11 @@ function json_(o) {
 
 // 배포 전에 편집기에서 실행해 권한을 허용하고, 실행 로그에서 건수를 확인한다
 function testCounts() { Logger.log(JSON.stringify(collect_(), null, 2)); }
+
+// 처음 한 번만 실행: 비밀번호(STATS_TOKEN)를 자동으로 만들어 저장하고 로그에 보여준다
+function makeToken() {
+  var p = PropertiesService.getScriptProperties();
+  var t = p.getProperty('STATS_TOKEN');
+  if (!t) { t = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); p.setProperty('STATS_TOKEN', t); }
+  Logger.log(t);
+}
