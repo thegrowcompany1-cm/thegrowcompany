@@ -3,6 +3,7 @@
 // 이 링크가 보인다고 접근 권한이 생기는 것은 아니다.
 
 import Link from "next/link";
+import TabPending from "./TabPending";
 
 const TABS = [
   { key: "marketing", label: "메타 광고", href: "/admin" },
@@ -26,7 +27,10 @@ export default function AdminTabs({ active }: { active: (typeof TABS)[number]["k
               (on ? "border-[#22B573] text-white" : "border-transparent text-gray-400 hover:text-white")
             }
           >
-            {t.label}
+            <span className="inline-flex items-center gap-1.5">
+              {t.label}
+              <TabPending />
+            </span>
           </Link>
         );
       })}

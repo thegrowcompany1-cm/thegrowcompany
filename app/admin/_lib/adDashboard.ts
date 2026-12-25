@@ -75,6 +75,9 @@ export async function loadAdDashboard(p: AdParams): Promise<AdData> {
     }
   };
 
+  // DB 수(시트)는 광고비와 무관하므로 먼저 출발시킨다. getSheetStats 는 throw 하지 않는다.
+  const sheetP: Promise<SheetStatsResult> = getSheetStats();
+
   // 1) 계정 정보 — 못 읽은 계정은 건너뛴다
   const excluded: string[] = [];
   const infos = await Promise.allSettled(cfg.accountIds.map((id) => getAccount(id)));
@@ -112,8 +115,7 @@ export async function loadAdDashboard(p: AdParams): Promise<AdData> {
   }
   const included = usable.filter((a) => a.currency === "KRW" || (fx !== null && a.currency === "USD"));
 
-  // 3) 광고비 시계열 + DB 수를 함께 부른다
-  const sheetP: Promise<SheetStatsResult> = getSheetStats();
+  // 3) 광고비 시계열
   const bizIdx = new Map<BizKey | "other", number>();
   const businesses: BizRow[] = BUSINESSES.map((b, i) => {
     bizIdx.set(b.key, i);
@@ -139,7 +141,7 @@ export async function loadAdDashboard(p: AdParams): Promise<AdData> {
           // 달러 계정은 날짜별 환율이 필요하므로 일별로, 달마다 따로 불러 페이지 한도에 걸리지 않게 한다
           const parts = await Promise.all(firsts.map((f) => getCampaignSeries(a.id, f, until(f), "1")));
           parts.forEach((res, mi) => {
-            seen(res.at);
+            if (mi === 5) seen(res.at); // 조회 시각은 선택한 달 기준 — 지난달들은 더 길게 캐시된다
             for (const r of res.rows) rows.push({ r, mi });
           });
         }

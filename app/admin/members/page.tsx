@@ -8,8 +8,9 @@
 //  · 결제·주문은 구글시트에서 관리하므로 이 화면에서는 다루지 않는다.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { requireAdmin } from "../_lib/guard";
+import { requireAdmin, type AdminContext } from "../_lib/guard";
 import { loadMembers, countActiveSince } from "../_lib/members";
 import {
   kstDateTime,
@@ -22,6 +23,7 @@ import {
 } from "../_lib/format";
 import MembersTable, { type MemberRow } from "../MembersTable";
 import AdminTabs from "../_components/AdminTabs";
+import AdminSkeleton from "../_components/AdminSkeleton";
 
 export const metadata: Metadata = {
   title: { absolute: "관리자 | 더그로우컴퍼니" },
@@ -40,6 +42,14 @@ const TABLE_LIMIT = 500;
 
 export default async function AdminPage() {
   const ctx = await requireAdmin();
+  return (
+    <Suspense fallback={<AdminSkeleton active="members" email={ctx.email} />}>
+      <Members ctx={ctx} />
+    </Suspense>
+  );
+}
+
+async function Members({ ctx }: { ctx: AdminContext }) {
   const { email, db, usingServiceRole } = ctx;
 
   const issues: string[] = [];
@@ -53,12 +63,20 @@ export default async function AdminPage() {
   const live = () =>
     db.from("profiles").select("id", { count: "exact", head: true }).is("deleted_at", null);
 
-  const [totalRes, todayRes, weekRes, monthRes, pendingRes] = await Promise.all([
+  // 서로 의존하지 않는 조회는 한 번에 보낸다
+  const [totalRes, todayRes, weekRes, monthRes, pendingRes, memberRes, trendRes] = await Promise.all([
     live(),
     live().gte("created_at", kstDayStart(0).toISOString()),
     live().gte("created_at", kstDayStart(6).toISOString()),
     live().gte("created_at", kstDayStart(29).toISOString()),
     db.from("profiles").select("id", { count: "exact", head: true }).not("deleted_at", "is", null),
+    loadMembers(ctx, TABLE_LIMIT),
+    db
+      .from("profiles")
+      .select("created_at")
+      .is("deleted_at", null)
+      .gte("created_at", kstDayStart(CHART_DAYS - 1).toISOString())
+      .limit(SCAN_LIMIT),
   ]);
 
   note("전체 가입자", totalRes.error?.message);
@@ -75,7 +93,7 @@ export default async function AdminPage() {
     authAvailable,
     truncated,
     issues: memberIssues,
-  } = await loadMembers(ctx, TABLE_LIMIT);
+  } = memberRes;
   issues.push(...memberIssues);
 
   // 최근 7일 로그인 — auth.users 의 last_sign_in_at 기준이라 결합이 돼야 셀 수 있다.
@@ -95,12 +113,6 @@ export default async function AdminPage() {
   ];
 
   // ── 일별 가입 추이 (최근 30일) ────────────────────────────────────────────
-  const trendRes = await db
-    .from("profiles")
-    .select("created_at")
-    .is("deleted_at", null)
-    .gte("created_at", kstDayStart(CHART_DAYS - 1).toISOString())
-    .limit(SCAN_LIMIT);
   note("가입 추이", trendRes.error?.message);
 
   const buckets = new Map<string, number>(kstRecentDays(CHART_DAYS).map((d) => [d, 0]));

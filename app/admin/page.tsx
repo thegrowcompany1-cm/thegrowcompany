@@ -6,10 +6,12 @@
 //  · 월 선택: ?month=YYYY-MM. 사업 분류는 lib/adBusinessMap.ts. 회원 현황은 /admin/members.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { requireAdmin } from "./_lib/guard";
 import { loadAdDashboard, type AdParams } from "./_lib/adDashboard";
 import AdDashboard from "./_components/AdDashboard";
+import AdminSkeleton from "./_components/AdminSkeleton";
 
 export const metadata: Metadata = {
   title: { absolute: "광고 · DB | 관리자 | 더그로우컴퍼니" },
@@ -22,6 +24,15 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const ctx = await requireAdmin();
   const sp = await searchParams;
   const params: AdParams = { month: s(sp.month) };
+  // 권한 확인이 끝난 뒤에만 골격을 먼저 내보낸다(비관리자는 여기까지 오지 않고 404).
+  return (
+    <Suspense key={params.month ?? "now"} fallback={<AdminSkeleton active="marketing" email={ctx.email} />}>
+      <Loaded params={params} email={ctx.email} />
+    </Suspense>
+  );
+}
+
+async function Loaded({ params, email }: { params: AdParams; email: string }) {
   const data = await loadAdDashboard(params);
-  return <AdDashboard data={data} params={params} email={ctx.email} />;
+  return <AdDashboard data={data} params={params} email={email} />;
 }

@@ -254,8 +254,7 @@ export const getTree = (accountId: string, since: string, until: string) => load
 export type SeriesRow = { accountId: string; campaignId: string; campaignName: string; date: string; m: Metrics };
 
 /** 캠페인 단위 일별(inc="1") 또는 월별(inc="monthly") 행. 월별 행의 date 는 그 달 1일. */
-const loadCampaignSeries = unstable_cache(
-  async (accountId: string, since: string, until: string, inc: "1" | "monthly"): Promise<{ rows: SeriesRow[]; at: number }> => {
+async function fetchCampaignSeries(accountId: string, since: string, until: string, inc: "1" | "monthly"): Promise<{ rows: SeriesRow[]; at: number }> {
     const rows = await insights(accountId, {
       level: "campaign",
       fields: `campaign_id,campaign_name,${BASE_FIELDS}`,
@@ -274,9 +273,15 @@ const loadCampaignSeries = unstable_cache(
         })),
       at: Date.now(),
     };
-  },
-  ["meta-campaign-series-v1"],
-  { revalidate: META_CACHE_SECONDS, tags: [META_CACHE_TAG] },
-);
+}
+const loadCampaignSeries = unstable_cache(fetchCampaignSeries, ["meta-campaign-series-v1"], {
+  revalidate: META_CACHE_SECONDS,
+  tags: [META_CACHE_TAG],
+});
+// 끝난 지 35일이 지난 기간은 메타가 숫자를 거의 고치지 않으므로 하루 동안 둔다(새로고침 버튼은 같은 태그라 함께 비운다).
+const loadCampaignSeriesOld = unstable_cache(fetchCampaignSeries, ["meta-campaign-series-old-v1"], {
+  revalidate: 86_400,
+  tags: [META_CACHE_TAG],
+});
 export const getCampaignSeries = (accountId: string, since: string, until: string, inc: "1" | "monthly") =>
-  loadCampaignSeries(accountId, since, until, inc);
+  (Date.now() - Date.parse(until) > 35 * 86_400_000 ? loadCampaignSeriesOld : loadCampaignSeries)(accountId, since, until, inc);
