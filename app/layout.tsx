@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_KR } from "next/font/google";
+import localFont from "next/font/local";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Header from "@/components/Header";
@@ -12,9 +12,12 @@ import SeminarPosterModal from "@/components/SeminarPosterModal";
 import KakaoChatButton from "@/components/KakaoChatButton";
 import { SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/site";
 
-const notoSansKR = Noto_Sans_KR({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700", "900"],
+// Noto Sans KR 라틴 서브셋(가변, 굵기 100~900 한 파일). 구글 서버에서 빌드 때 내려받지 않도록 저장소에 둔다.
+// 이전 설정(next/font/google, subsets: ["latin"])과 같은 글리프 범위라 한글은 예전처럼 시스템 글꼴로 이어진다.
+const notoSansKR = localFont({
+  src: "./fonts/NotoSansKR-latin-variable.woff2",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
   variable: "--font-noto-sans-kr",
 });
